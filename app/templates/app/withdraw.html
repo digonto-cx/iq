@@ -212,7 +212,7 @@
     // Submit Withdraw Form
     document.getElementById('withdraw-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const curRefers = {{ cur_refers }};
+      const curRefers = {{ user.valid_refer_count|int }};
       const amount = Number(amountInput.value);
       const method = methodInput.value;
       const number = document.getElementById('w-number').value.trim();
