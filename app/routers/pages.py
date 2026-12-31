@@ -15,6 +15,16 @@ def _get_settings(db):
     return res.data[0] if res.data else {}
 
 
+def _mask_display_name(name: str) -> str:
+    n = (name or "Member").strip()
+    if n.isascii():
+        if len(n) <= 2:
+            return n[0] + "***"
+        return n[:2] + "***" + n[-1]
+    parts = n.split()
+    return parts[0][:3] + "***"
+
+
 def _get_greeting():
     # Bangladesh Standard Time (UTC+6)
     hour = (datetime.now(timezone.utc).hour + 6) % 24
@@ -170,7 +180,8 @@ async def refer_page(request: Request):
         members_map = {m["id"]: m for m in (m_res.data or [])}
     for l in logs:
         m = members_map.get(l.get("referred_user_id")) or {}
-        l["member_name"] = m.get("full_name") or "Member"
+        raw_name = m.get("full_name") or "Member"
+        l["member_name"] = _mask_display_name(raw_name)
         l["member_avatar"] = m.get("avatar_url") or ""
 
     return templates.TemplateResponse("app/refer.html", {

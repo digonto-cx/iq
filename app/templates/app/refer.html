@@ -166,36 +166,75 @@
     </div>
   </section>
 
-  <!-- 50 & 100 Refer Milestones -->
-  <section class="space-y-2.5">
-    <h2 class="text-base font-bold text-ink-900 px-1">মাইলস্টোন বোনাস</h2>
+  <!-- Attractive 50 & 100 Refer Milestones -->
+  <section class="space-y-3">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="text-base font-extrabold text-ink-900">স্পেশাল মাইলস্টোন বোনাস</h2>
+      <span class="px-2.5 py-0.5 rounded-pill bg-sage-100 text-sage-900 text-[10px] font-bold">অ্যাডমিন ভেরিফাইড</span>
+    </div>
 
-    {% for target, bonus in [(50, settings.milestone_50_bonus|int), (100, settings.milestone_100_bonus|int)] %}
+    {% for target, bonus, tier_name, card_bg, badge_bg, bar_bg, accent in [
+      (50, settings.milestone_50_bonus|int, 'Silver Partner', 'from-white via-[#F1FAF6] to-[#DCF0E7]', 'from-sage-700 to-brand-green', 'from-sage-700 to-brand-green', 'text-sage-700'),
+      (100, settings.milestone_100_bonus|int, 'Gold Legend', 'from-white via-[#FFFBEB] to-[#FEF3C7]', 'from-amber-500 to-orange-500', 'from-amber-500 to-orange-500', 'text-amber-600')
+    ] %}
     {% set claim = claims_map.get(target) %}
-    {% set progress = [((user.valid_refer_count / target) * 100)|int, 100]|min %}
-    <div class="glass-card p-4 space-y-2.5 border border-sage-200/70">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-sm font-bold text-ink-900"><span class="num">{{ target }}</span>টি সফল রেফার</p>
-          <p class="text-xs text-sage-700 font-bold">এক্সট্রা বোনাস: <span class="num">{{ bonus }}৳</span></p>
+    {% set cur = user.valid_refer_count|int %}
+    {% set progress = [((cur / target) * 100)|int, 100]|min %}
+    {% set remaining = [target - cur, 0]|max %}
+
+    <div class="rounded-[24px] p-4 sm:p-5 bg-gradient-to-br {{ card_bg }} border border-white shadow-[0_12px_28px_rgba(17,24,39,0.06)] relative overflow-hidden space-y-3.5">
+      <!-- Subtle Watermark Ring -->
+      <svg class="pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 {{ accent }} opacity-15" viewBox="0 0 120 120" fill="none">
+        <circle cx="60" cy="60" r="48" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
+        <circle cx="60" cy="60" r="28" stroke="currentColor" stroke-width="2"/>
+      </svg>
+
+      <div class="flex items-center justify-between gap-3 relative z-10">
+        <div class="flex items-center gap-3">
+          <!-- Trophy / Medal Icon Badge -->
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr {{ badge_bg }} text-white shadow-soft flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="en text-[10px] font-extrabold uppercase tracking-wider {{ accent }}">{{ tier_name }}</span>
+            <p class="text-sm font-bold text-ink-900"><span class="num">{{ target }}</span>টি সফল রেফার</p>
+            <p class="num text-lg font-extrabold {{ accent }} leading-tight">+{{ bonus }}৳ বোনাস</p>
+          </div>
         </div>
 
-        {% if claim %}
-          <span class="px-3 py-1 rounded-pill text-[11px] font-bold
-            {{ 'bg-emerald-100 text-emerald-800' if claim.status == 'approved' else ('bg-red-100 text-red-700' if claim.status == 'rejected' else 'bg-amber-100 text-amber-800') }}">
-            {{ 'অ্যাপ্রুভড' if claim.status == 'approved' else ('রিজেক্টেড' if claim.status == 'rejected' else 'রিভিউ পেন্ডিং') }}
-          </span>
-        {% elif user.valid_refer_count >= target %}
-          <button type="button" onclick="claimMilestone({{ target }})" class="px-4 py-2 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white text-xs font-bold shadow-glow active:scale-95 transition">
-            ক্লেইম করুন
-          </button>
-        {% else %}
-          <span class="num text-xs font-extrabold text-ink-400">{{ user.valid_refer_count }} / {{ target }}</span>
-        {% endif %}
+        <div class="shrink-0">
+          {% if claim %}
+            <span class="px-3 py-1.5 rounded-pill text-[11px] font-bold shadow-sm
+              {{ 'bg-emerald-100 text-emerald-800' if claim.status == 'approved' else ('bg-red-100 text-red-700' if claim.status == 'rejected' else 'bg-amber-100 text-amber-800') }}">
+              {{ 'অ্যাপ্রুভড ✓' if claim.status == 'approved' else ('রিজেক্টেড' if claim.status == 'rejected' else 'রিভিউ পেন্ডিং') }}
+            </span>
+          {% elif cur >= target %}
+            <button type="button" onclick="claimMilestone({{ target }})"
+              class="px-4 py-2 rounded-pill bg-gradient-to-r {{ badge_bg }} text-white text-xs font-extrabold shadow-glow animate-pulse active:scale-95 transition">
+              ক্লেইম করুন
+            </button>
+          {% else %}
+            <div class="text-right">
+              <span class="num text-sm font-extrabold text-ink-900">{{ progress }}%</span>
+              <p class="text-[10px] font-semibold text-ink-400">বাকি <span class="num">{{ remaining }}</span>টি</p>
+            </div>
+          {% endif %}
+        </div>
       </div>
 
-      <div class="w-full h-2 rounded-full bg-sage-100 overflow-hidden">
-        <div class="h-full bg-gradient-to-r from-sage-700 to-brand-green rounded-full transition-all" style="width: {{ progress }}%"></div>
+      <!-- Shimmer Progress Bar -->
+      <div class="space-y-1 relative z-10">
+        <div class="w-full h-2.5 rounded-full bg-white/85 border border-black/5 overflow-hidden relative">
+          <div class="h-full rounded-full bg-gradient-to-r {{ bar_bg }} relative overflow-hidden transition-all duration-700" style="width: {{ progress }}%">
+            <span class="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/55 to-transparent mining-energy-shimmer"></span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] font-bold text-ink-600">
+          <span class="num">{{ cur }} / {{ target }} রেফার</span>
+          <span>{% if cur >= target %}ক্লেইম করার জন্য প্রস্তুত!{% else %}লক্ষ্য পূরণে রিভিউতে যাবে{% endif %}</span>
+        </div>
       </div>
     </div>
     {% endfor %}
