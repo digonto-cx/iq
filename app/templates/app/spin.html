@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}লাকি স্পিন — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/app" class="w-9 h-9 rounded-full bg-surface/90 border border-sage-100 flex items-center justify-center text-ink-900">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div>
+        <h1 class="text-xl font-extrabold text-ink-900 leading-tight">লাকি স্পিন</h1>
+        <p class="text-[11px] text-ink-600">প্রতিদিন <span class="num font-bold">2</span> বার ফ্রি স্পিনের সুযোগ</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-sage-100 border border-sage-200 text-sage-900 text-xs font-extrabold">
+      {{ "%.2f"|format(user.balance) }}৳
+    </span>
+  </section>
+
+  <!-- Main Spin Card -->
+  <section class="rounded-[28px] p-5 bg-gradient-to-b from-white via-[#F1FAF6] to-[#DCF0E7] border border-white shadow-glass text-center space-y-5 relative overflow-hidden">
+    <!-- Top Badges -->
+    <div class="flex items-center justify-between">
+      <span class="px-3 py-1 rounded-pill bg-amber-100 text-amber-800 text-[11px] font-extrabold">
+        <span class="num">1৳ – 80৳</span> পর্যন্ত সুযোগ!
+      </span>
+      <span class="px-3 py-1 rounded-pill bg-white border border-sage-200 text-sage-900 text-[11px] font-bold">
+        বাকি: <strong id="spins-left-val" class="num text-sage-700">{{ spins_left }}</strong> / <span class="num">2</span>
+      </span>
+    </div>
+
+    <!-- Wheel Container -->
+    <div class="relative mx-auto w-[280px] h-[280px] flex items-center justify-center select-none">
+      <!-- Outer Glow Halo -->
+      <div class="absolute inset-2 rounded-full bg-brand-green/15 blur-xl"></div>
+
+      <!-- Top Pointer Triangle -->
+      <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-30">
+        <svg class="w-8 h-8 drop-shadow-md" viewBox="0 0 32 32" fill="none">
+          <path d="M16 30L5 7a3 3 0 012.7-4.3h16.6A3 3 0 0127 7L16 30z" fill="#111827" stroke="#FFFFFF" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+      <!-- Spinning SVG Wheel (8 Slices, 45° each) -->
+      <div id="spin-wheel" class="w-full h-full relative z-10" style="transition: transform 4.6s cubic-bezier(0.14, 0.72, 0.12, 1); transform: rotate(0deg);">
+        <svg viewBox="0 0 300 300" class="w-full h-full drop-shadow-xl">
+          <!-- Outer Rim -->
+          <circle cx="150" cy="150" r="144" fill="#111827"/>
+          <circle cx="150" cy="150" r="136" fill="#FFFFFF"/>
+
+          <!-- Slice Order matches backend SLOTS exactly: [1, 2, 3, 80, 4, 5, 8, 10] -->
+          {% set slices = [
+            ('1৳',  '#128564', '#FFFFFF'),
+            ('2৳',  '#E6F4EE', '#0B4F3C'),
+            ('3৳',  '#0F7659', '#FFFFFF'),
+            ('80৳', '#F59E0B', '#111827'),
+            ('4৳',  '#128564', '#FFFFFF'),
+            ('5৳',  '#E6F4EE', '#0B4F3C'),
+            ('8৳',  '#1F2937', '#FFFFFF'),
+            ('10৳', '#10B981', '#FFFFFF')
+          ] %}
+          {% for label, bg, fg in slices %}
+          {% set start_angle = loop.index0 * 45 - 90 - 22.5 %}
+          <g transform="rotate({{ loop.index0 * 45 }} 150 150)">
+            <!-- 45 deg wedge centered at 12 o'clock (-90 deg) -->
+            <path d="M150,150 L100.3,29.9 A130,130 0 0,1 199.7,29.9 Z" fill="{{ bg }}" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="150" y="66" text-anchor="middle" fill="{{ fg }}" font-family="Montserrat, sans-serif" font-weight="800" font-size="{{ '22' if label == '80৳' else '18' }}">
+              {{ label }}
+            </text>
+            {% if label == '80৳' %}
+            <text x="150" y="83" text-anchor="middle" fill="#111827" font-family="Montserrat, sans-serif" font-weight="800" font-size="8.5" letter-spacing="0.8">
+              JACKPOT
+            </text>
+            {% endif %}
+          </g>
+          {% endfor %}
+
+          <!-- Outer Rim Dots -->
+          {% for i in range(16) %}
+          <g transform="rotate({{ i * 22.5 }} 150 150)">
+            <circle cx="150" cy="10" r="3" fill="{{ '#FDE047' if i % 2 == 0 else '#10B981' }}"/>
+          </g>
+          {% endfor %}
+        </svg>
+      </div>
+
+      <!-- Center Hub Button -->
+      <div class="absolute z-20 w-16 h-16 rounded-full bg-surface border-4 border-sage-700 shadow-glass flex items-center justify-center">
+        <span class="en font-extrabold text-lg text-sage-700">iQ</span>
+      </div>
+    </div>
+
+    <!-- Primary Spin CTA -->
+    <button type="button" id="spin-btn"
+      class="w-full py-4 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white text-base font-extrabold shadow-glow active:scale-[0.99] transition {{ 'opacity-50 cursor-not-allowed' if spins_left <= 0 else '' }}"
+      {% if spins_left <= 0 %}disabled{% endif %}>
+      {{ 'আজকের স্পিন শেষ হয়েছে' if spins_left <= 0 else 'স্পিন করুন' }}
+    </button>
+  </section>
+
+  <!-- Recent Spin History -->
+  <section class="space-y-2.5 pb-4">
+    <h2 class="text-base font-bold text-ink-900 px-1">স্পিন হিস্ট্রি</h2>
+    {% if history %}
+      <div class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/70">
+        {% for h in history %}
+        <div class="p-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold text-ink-900">লাকি স্পিন রিওয়ার্ড</p>
+            <p class="num text-[10px] text-ink-400">{{ h.created_at[:10] }} • {{ h.created_at[11:16] }}</p>
+          </div>
+          <span class="num text-sm font-extrabold text-brand-green">+{{ "%.0f"|format(h.reward_amount) }}৳</span>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="glass-card p-6 text-center text-xs text-ink-400">
+        এখনো কোনো স্পিন করেননি। উপরের বাটনে ক্লিক করে প্রথম স্পিন করুন!
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Win Modal -->
+  <div id="spin-win-modal" class="fixed inset-0 bg-ink-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-surface rounded-[28px] p-7 shadow-2xl text-center space-y-4">
+      <div class="mx-auto w-16 h-16 rounded-full bg-brand-green text-white shadow-glow flex items-center justify-center text-3xl">🎉</div>
+      <h3 class="text-xl font-extrabold text-ink-900">অভিনন্দন!</h3>
+      <p class="text-sm text-ink-600">আপনি লাকি স্পিন থেকে জিতেছেন</p>
+      <p id="spin-win-amount" class="num text-4xl font-extrabold text-sage-700">+0৳</p>
+      <button type="button" onclick="location.reload()" class="w-full py-3.5 rounded-pill bg-sage-700 text-white font-bold shadow-glow">
+        দারুণ!
+      </button>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let currentRotation = 0;
+  let spinning = false;
+  const spinBtn = document.getElementById('spin-btn');
+  const wheel = document.getElementById('spin-wheel');
+
+  if (spinBtn) {
+    spinBtn.addEventListener('click', async () => {
+      if (spinning || spinBtn.disabled) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      spinBtn.textContent = 'ঘুরছে...';
+
+      try {
+        const res = await fetch('/api/earn/spin', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'স্পিন করা যায়নি');
+
+        // Slice index (0..7), each 45deg, centered at 12 o'clock (0deg)
+        const sliceCenterDeg = data.slice_index * 45;
+        const jitter = Math.floor(Math.random() * 14) - 7;
+        const targetMod = (360 - sliceCenterDeg + jitter + 360) % 360;
+        const fullTurns = 6 * 360;
+        currentRotation = fullTurns + targetMod;
+        wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+        setTimeout(() => {
+          document.getElementById('spins-left-val').textContent = data.spins_left;
+          document.getElementById('spin-win-amount').textContent = `+${data.amount}৳`;
+          document.getElementById('spin-win-modal').classList.remove('hidden');
+          spinning = false;
+        }, 4800);
+      } catch (err) {
+        window.iqToast(err.message, 'error');
+        spinning = false;
+        spinBtn.disabled = false;
+        spinBtn.textContent = 'স্পিন করুন';
+      }
+    });
+  }
+</script>
+{% endblock %}

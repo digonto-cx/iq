@@ -369,3 +369,36 @@ async def mystery_page(request: Request):
         "active_gold_remaining": active_gold_remaining,
         "my_claims": my_claims,
     })
+
+
+@router.get("/spin", response_class=HTMLResponse)
+async def spin_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    from datetime import timedelta
+    db = get_db()
+    today_bst = (datetime.now(timezone.utc) + timedelta(hours=6)).date().isoformat()
+    today_rows = (
+        db.table("spin_logs")
+        .select("id")
+        .eq("user_id", user["id"])
+        .eq("spin_date", today_bst)
+        .execute().data or []
+    )
+    spins_left = max(0, 2 - len(today_rows))
+    history = (
+        db.table("spin_logs")
+        .select("*")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(15)
+        .execute().data or []
+    )
+    return templates.TemplateResponse("app/spin.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "spins_left": spins_left,
+        "history": history,
+    })

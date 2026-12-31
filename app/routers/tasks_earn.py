@@ -1,3 +1,5 @@
+import random
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
@@ -131,3 +133,72 @@ async def claim_gold_mystery_box(payload: MysteryClaimRequest, user: dict = Depe
     }).execute()
 
     return {"ok": True, "amount": int(amount) if amount.is_integer() else amount}
+
+
+# Visual wheel slices: [1, 2, 3, 80, 4, 5, 8, 10]
+# Real payout pool: strictly 1–10৳ (80৳ slot index 3 is visual only)
+SPIN_DAILY_LIMIT = 2
+SPIN_PAYOUT_POOL = [
+    (1, 0, 26),   # (amount, slice_index, weight)
+    (2, 1, 24),
+    (3, 2, 18),
+    (4, 4, 13),
+    (5, 5, 10),
+    (8, 6, 6),
+    (10, 7, 3),
+]
+
+
+def _bst_today_str() -> str:
+    return (datetime.now(timezone.utc) + timedelta(hours=6)).date().isoformat()
+
+
+@router.post("/spin")
+async def play_lucky_spin(user: dict = Depends(require_user)):
+    db = get_db()
+    today = _bst_today_str()
+
+    cnt_res = (
+        db.table("spin_logs")
+        .select("id")
+        .eq("user_id", user["id"])
+        .eq("spin_date", today)
+        .execute()
+    )
+    used_today = len(cnt_res.data or [])
+    if used_today >= SPIN_DAILY_LIMIT:
+        raise HTTPException(
+            status_code=400,
+            detail="আজকের 2টি স্পিন শেষ হয়ে গেছে! আগামীকাল আবার চেষ্টা করুন।"
+        )
+
+    amounts_weights = [w for _, _, w in SPIN_PAYOUT_POOL]
+    chosen_amount, slice_index, _ = random.choices(SPIN_PAYOUT_POOL, weights=amounts_weights, k=1)[0]
+    reward = float(chosen_amount)
+
+    db.table("spin_logs").insert({
+        "user_id": user["id"],
+        "reward_amount": reward,
+        "spin_date": today
+    }).execute()
+
+    db.table("users").update({
+        "balance": float(user["balance"]) + reward,
+        "total_earned": float(user["total_earned"]) + reward
+    }).eq("id", user["id"]).execute()
+
+    db.table("transactions").insert({
+        "user_id": user["id"],
+        "tx_type": "spin",
+        "amount": reward,
+        "direction": "credit",
+        "description": "লাকি স্পিন বোনাস",
+        "status": "completed"
+    }).execute()
+
+    return {
+        "ok": True,
+        "amount": chosen_amount,
+        "slice_index": slice_index,
+        "spins_left": max(0, SPIN_DAILY_LIMIT - (used_today + 1)),
+    }
