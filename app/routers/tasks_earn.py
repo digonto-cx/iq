@@ -202,3 +202,40 @@ async def play_lucky_spin(user: dict = Depends(require_user)):
         "slice_index": slice_index,
         "spins_left": max(0, SPIN_DAILY_LIMIT - (used_today + 1)),
     }
+
+
+class LeadershipApplyRequest(BaseModel):
+    phone_or_tg: str
+    experience: str
+    channel_link: str = ""
+    message: str = ""
+
+
+@router.post("/leadership/apply")
+async def apply_leadership(payload: LeadershipApplyRequest, user: dict = Depends(require_user)):
+    contact = payload.phone_or_tg.strip()
+    if len(contact) < 3:
+        raise HTTPException(status_code=400, detail="সঠিক মোবাইল নম্বর বা Telegram ইউজারনেম দিন।")
+
+    db = get_db()
+    existing = (
+        db.table("leadership_applications")
+        .select("id, status")
+        .eq("user_id", user["id"])
+        .in_("status", ["pending", "approved"])
+        .limit(1)
+        .execute()
+    )
+    if existing.data:
+        raise HTTPException(status_code=400, detail="আপনার একটি আবেদন ইতোমধ্যেই রিভিউতে বা অ্যাপ্রুভড আছে।")
+
+    db.table("leadership_applications").insert({
+        "user_id": user["id"],
+        "phone_or_tg": contact,
+        "experience": payload.experience.strip(),
+        "channel_link": payload.channel_link.strip() or None,
+        "message": payload.message.strip() or None,
+        "status": "pending"
+    }).execute()
+
+    return {"ok": True, "message": "আপনার লিডারশিপ আবেদনটি সফলভাবে জমা হয়েছে!"}

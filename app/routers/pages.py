@@ -402,3 +402,26 @@ async def spin_page(request: Request):
         "spins_left": spins_left,
         "history": history,
     })
+
+
+@router.get("/agent", response_class=HTMLResponse)
+async def agent_leadership_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    db = get_db()
+    app_res = (
+        db.table("leadership_applications")
+        .select("*")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(1)
+        .execute()
+    )
+    my_app = app_res.data[0] if app_res.data else None
+    return templates.TemplateResponse("app/agent.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "my_application": my_app,
+    })

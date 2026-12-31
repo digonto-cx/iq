@@ -317,3 +317,12 @@ async def toggle_mystery_box(box_id: str, admin: dict = Depends(require_admin)):
 async def delete_mystery_box(box_id: str, admin: dict = Depends(require_admin)):
     get_db().table("mystery_boxes").delete().eq("id", box_id).execute()
     return {"ok": True, "message": "বক্স ডিলিট হয়েছে।"}
+
+
+@router.post("/leadership/{app_id}/{action}")
+async def review_leadership(app_id: str, action: str, admin: dict = Depends(require_admin)):
+    if action not in ("approve", "reject"):
+        raise HTTPException(status_code=400, detail="Invalid action")
+    status_val = "approved" if action == "approve" else "rejected"
+    get_db().table("leadership_applications").update({"status": status_val}).eq("id", app_id).execute()
+    return {"ok": True, "message": f"লিডারশিপ আবেদন {status_val} হয়েছে।"}

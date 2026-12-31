@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}লিডারশিপ প্রোগ্রাম — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Premium Leadership Hero -->
+  <section class="rounded-[28px] p-6 bg-gradient-to-br from-ink-900 via-sage-900 to-sage-700 text-white shadow-glass relative overflow-hidden space-y-4">
+    <svg class="pointer-events-none absolute -right-8 -top-8 w-48 h-48 text-brand-green/25" viewBox="0 0 200 200" fill="none">
+      <circle cx="120" cy="80" r="70" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <circle cx="120" cy="80" r="42" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+
+    <div class="relative z-10 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-pill bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span class="en">InspireQ Leadership</span>
+        </span>
+        <a href="/app" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white text-sm">✕</a>
+      </div>
+
+      <div>
+        <h1 class="text-2xl font-extrabold leading-snug">
+          নেতৃত্ব দিন, <span class="text-amber-300">আয় করুন</span><br/>প্রফেশনাল লিডার হিসেবে
+        </h1>
+        <p class="text-xs text-white/80 mt-1.5 leading-relaxed">
+          আমাদের অফিসিয়াল লিডারশিপ টিমে যোগ দিয়ে সাপ্তাহিক স্থায়ী বেতন, কমিশন এবং প্রিমিয়াম গিফট উপভোগ করুন।
+        </p>
+      </div>
+
+      <div class="inline-flex items-baseline gap-2 px-4 py-2 rounded-2xl bg-white/15 border border-white/20">
+        <span class="text-[11px] text-white/80">সাপ্তাহিক বেতন:</span>
+        <span class="num text-xl font-extrabold text-amber-300">6,000৳</span>
+        <span class="text-xs font-bold text-white">+ কমিশন</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Facilities Section -->
+  <section class="space-y-2.5">
+    <h2 class="text-base font-extrabold text-ink-900 px-1">সুবিধাসমূহ (<span class="en">Facilities</span>)</h2>
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="glass-card p-3.5 space-y-1.5 border border-sage-200/70">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-english font-extrabold text-sm">৳</div>
+        <p class="text-sm font-bold text-ink-900">সাপ্তাহিক <span class="num">6,000৳</span></p>
+        <p class="text-[11px] text-ink-600">ফিক্সড স্যালারি + টিম কমিশন</p>
+      </div>
+
+      <div class="glass-card p-3.5 space-y-1.5 border border-sage-200/70">
+        <div class="w-9 h-9 rounded-xl bg-sage-700 text-white flex items-center justify-center">
+          <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-mining"></use></svg>
+        </div>
+        <p class="text-sm font-bold text-ink-900 en">Mining LV-3 Gift</p>
+        <p class="text-[11px] text-ink-600">প্রতি <span class="num font-bold">2</span> সপ্তাহে ফ্রি গিফট</p>
+      </div>
+
+      <div class="glass-card p-3.5 space-y-1.5 border border-sage-200/70">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+          <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-mystery"></use></svg>
+        </div>
+        <p class="text-sm font-bold text-ink-900 en">T-Shirt & Backpack</p>
+        <p class="text-[11px] text-ink-600">অফিসিয়াল ব্র্যান্ডেড গিফট</p>
+      </div>
+
+      <div class="glass-card p-3.5 space-y-1.5 border border-sage-200/70">
+        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center">
+          <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-support"></use></svg>
+        </div>
+        <p class="text-sm font-bold text-ink-900 en">Priority Support</p>
+        <p class="text-[11px] text-ink-600">ডেডিকেটেড <span class="num">24/7</span> সাপোর্ট ও বোনাস</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Requirements Section -->
+  <section class="glass-card p-5 space-y-3 border border-sage-200/70">
+    <h2 class="text-base font-extrabold text-ink-900">যোগ্যতা (<span class="en">Requirements</span>)</h2>
+    <ul class="space-y-2.5 text-sm text-ink-900">
+      <li class="flex items-start gap-2.5">
+        <span class="w-5 h-5 mt-0.5 rounded-full bg-sage-700 text-white text-[10px] font-bold flex items-center justify-center shrink-0">✓</span>
+        <span><strong>মার্কেটিং এক্সপার্ট</strong> হতে হবে ও টিম পরিচালনায় অভিজ্ঞতা থাকতে হবে।</span>
+      </li>
+      <li class="flex items-start gap-2.5">
+        <span class="w-5 h-5 mt-0.5 rounded-full bg-sage-700 text-white text-[10px] font-bold flex items-center justify-center shrink-0">✓</span>
+        <span>নিজস্ব <strong>Telegram / WhatsApp / Facebook চ্যানেল বা গ্রুপ</strong> থাকলে অগ্রাধিকার দেওয়া হবে।</span>
+      </li>
+      <li class="flex items-start gap-2.5">
+        <span class="w-5 h-5 mt-0.5 rounded-full bg-sage-700 text-white text-[10px] font-bold flex items-center justify-center shrink-0">✓</span>
+        <span>নতুন মেম্বারদের সঠিকভাবে গাইড ও সাপোর্ট দেওয়ার মানসিকতা থাকতে হবে।</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Rules Section -->
+  <section class="glass-card p-5 space-y-3 border border-sage-200/70">
+    <h2 class="text-base font-extrabold text-ink-900">নিয়মাবলি (<span class="en">Rules</span>)</h2>
+    <ul class="space-y-2 text-xs text-ink-600 leading-relaxed">
+      <li class="flex items-start gap-2"><span class="num font-bold text-sage-700">01.</span><span>কোনো ধরনের স্প্যাম, ফেক রেফার বা বিভ্রান্তিকর প্রচারণা সম্পূর্ণ নিষিদ্ধ।</span></li>
+      <li class="flex items-start gap-2"><span class="num font-bold text-sage-700">02.</span><span>সাপ্তাহিক অ্যাক্টিভিটি ও টিম রিপোর্ট যাচাইয়ের পর স্যালারি ও গিফট প্রদান করা হবে।</span></li>
+      <li class="flex items-start gap-2"><span class="num font-bold text-sage-700">03.</span><span>প্ল্যাটফর্মের নীতিমালা ভঙ্গ করলে লিডারশিপ পদ বাতিল করা হবে।</span></li>
+    </ul>
+  </section>
+
+  <!-- Application Form -->
+  <section class="glass-card p-5 space-y-4 border border-sage-200 shadow-soft mb-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-extrabold text-ink-900">লিডারশিপ আবেদন ফর্ম</h2>
+      {% if my_application %}
+      <span class="px-2.5 py-0.5 rounded-pill text-[10px] font-bold
+        {{ 'bg-emerald-100 text-emerald-800' if my_application.status == 'approved' else ('bg-red-100 text-red-700' if my_application.status == 'rejected' else 'bg-amber-100 text-amber-800') }}">
+        {{ 'অ্যাপ্রুভড' if my_application.status == 'approved' else ('রিজেক্টেড' if my_application.status == 'rejected' else 'রিভিউ পেন্ডিং') }}
+      </span>
+      {% endif %}
+    </div>
+
+    {% if my_application and my_application.status == 'pending' %}
+    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+      <p class="font-bold">আপনার আবেদনটি রিভিউতে রয়েছে!</p>
+      <p>আমাদের টিম যাচাই করে শীঘ্রই আপনার সাথে যোগাযোগ করবে।</p>
+    </div>
+    {% elif my_application and my_application.status == 'approved' %}
+    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+      <p class="font-bold">অভিনন্দন! আপনি এখন InspireQ অফিসিয়াল লিডার।</p>
+      <p>সাপোর্ট টিমের সাথে যোগাযোগ করে আপনার ওয়েলকাম কিট ও LV-3 গিফট সংগ্রহ করুন।</p>
+    </div>
+    {% else %}
+    <form id="leadership-form" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-ink-600 mb-1">মোবাইল নম্বর / Telegram Username</label>
+        <input type="text" id="lead-contact" required placeholder="01XXXXXXXXX অথবা @username"
+          class="en w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-ink-600 mb-1">মার্কেটিং অভিজ্ঞতা</label>
+        <select id="lead-exp" class="w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 outline-none text-sm font-medium">
+          <option value="Beginner (0-6 months)">শুরু থেকে শিখছি (0-6 মাস)</option>
+          <option value="Intermediate (6-12 months)">মোটামুটি অভিজ্ঞ (6-12 মাস)</option>
+          <option value="Expert (1+ year)">মার্কেটিং এক্সপার্ট (1+ বছর)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-ink-600 mb-1">চ্যানেল বা গ্রুপ লিংক (থাকলে অগ্রাধিকার)</label>
+        <input type="text" id="lead-channel" placeholder="https://t.me/... অথবা FB গ্রুপ লিংক"
+          class="en w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-ink-600 mb-1">নিজের সম্পর্কে সংক্ষেপে লিখুন</label>
+        <textarea id="lead-msg" rows="3" placeholder="কতজন মেম্বার পরিচালনা করতে পারবেন..."
+          class="w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm"></textarea>
+      </div>
+
+      <button type="submit" id="lead-submit-btn"
+        class="w-full py-3.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white font-bold shadow-glow active:scale-[0.99] transition">
+        লিডারশিপের জন্য আবেদন করুন
+      </button>
+    </form>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('leadership-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('lead-submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'জমা হচ্ছে...';
+
+    try {
+      const res = await fetch('/api/earn/leadership/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone_or_tg: document.getElementById('lead-contact').value.trim(),
+          experience: document.getElementById('lead-exp').value,
+          channel_link: document.getElementById('lead-channel').value.trim(),
+          message: document.getElementById('lead-msg').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'আবেদন ব্যর্থ হয়েছে');
+      window.iqToast(data.message, 'success');
+      setTimeout(() => location.reload(), 900);
+    } catch (err) {
+      window.iqToast(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = 'লিডারশিপের জন্য আবেদন করুন';
+    }
+  });
+</script>
+{% endblock %}
