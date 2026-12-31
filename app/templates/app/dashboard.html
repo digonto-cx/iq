@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}ড্যাশবোর্ড — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Greeting & Bold Name -->
+  <section class="pt-1">
+    <p class="en text-scale-sm font-medium text-ink-400 tracking-wide uppercase">{{ greeting }},</p>
+    <h1 class="text-scale-xl font-bold text-ink-900 leading-tight mt-0.5">{{ user.full_name }}</h1>
+  </section>
+
+  <!-- Global Admin Scrolling Notice -->
+  {% if settings.notice_active and settings.scrolling_notice %}
+  <div class="rounded-pill bg-sage-100/90 border border-sage-200 px-3 py-2 flex items-center gap-2.5 overflow-hidden">
+    <span class="shrink-0 w-2 h-2 rounded-full bg-sage-700 animate-ping"></span>
+    <div class="overflow-hidden whitespace-nowrap w-full">
+      <div class="marquee-track text-scale-sm font-medium text-sage-900">
+        <span class="pr-12">{{ settings.scrolling_notice }}</span>
+        <span class="pr-12">{{ settings.scrolling_notice }}</span>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Balance Card + Free Mining Animation & Claim -->
+  <section class="glass-card p-5 relative overflow-hidden">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-scale-sm text-ink-600 font-medium">বর্তমান ব্যালেন্স</p>
+        <p class="num text-3xl font-extrabold text-ink-900 mt-1">
+          {{ "%.2f"|format(user.balance) }} <span class="text-lg font-bold text-sage-700">৳</span>
+        </p>
+      </div>
+      <a href="/withdraw" class="px-3.5 py-1.5 rounded-pill bg-ink-900 text-white text-scale-sm font-semibold flex items-center gap-1 active:scale-95 transition">
+        <span>উইথড্র</span>
+        <svg class="w-3.5 h-3.5"><use href="/static/svg/icons.svg#icon-arrow-up-right"></use></svg>
+      </a>
+    </div>
+
+    {% if free_plan %}
+    <div class="mt-5 pt-4 border-t border-sage-100 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Subtle Mining Processor Pulse Animation -->
+        <div class="relative w-11 h-11 rounded-2xl bg-sage-100 flex items-center justify-center text-sage-700">
+          <span class="absolute inset-0 rounded-2xl bg-sage-300/40 animate-ping"></span>
+          <svg class="w-6 h-6 relative z-10"><use href="/static/svg/icons.svg#icon-mining"></use></svg>
+        </div>
+        <div>
+          <p class="text-scale-sm font-bold text-ink-900">ফ্রি মাইনিং (<span class="num">{{ free_plan.mining_packages.claim_amount|int }}৳</span> / <span class="num">{{ free_plan.mining_packages.claim_interval_hours }}h</span>)</p>
+          <p class="text-scale-sm text-ink-600">পরবর্তী ক্লেইম:
+            <span id="dash-timer" class="num font-bold text-sage-700" data-countdown="{{ free_plan.next_claim_at }}" data-claim-btn="dash-claim-btn">--:--:--</span>
+          </p>
+        </div>
+      </div>
+
+      <button id="dash-claim-btn" data-claim-plan="{{ free_plan.id }}"
+        class="px-4 py-2.5 rounded-pill bg-sage-700 text-white text-scale-sm font-bold shadow-soft hover:bg-sage-900 active:scale-95 transition">
+        ক্লেইম
+      </button>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Tutorial Video CTA -->
+  <a href="/video" class="glass-card p-4 flex items-center justify-between group hover:border-sage-300 transition">
+    <div class="flex items-center gap-3.5">
+      <div class="w-11 h-11 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center group-hover:scale-105 transition">
+        <svg class="w-6 h-6"><use href="/static/svg/icons.svg#icon-video"></use></svg>
+      </div>
+      <div>
+        <h2 class="text-scale-base font-bold text-ink-900">কাজ করার ভিডিও দেখুন</h2>
+        <p class="text-scale-sm text-ink-600">সম্পূর্ণ টিউটোরিয়াল গাইডলাইন</p>
+      </div>
+    </div>
+    <div class="w-9 h-9 rounded-full bg-sage-50 flex items-center justify-center text-ink-900">
+      <svg class="w-4 h-4"><use href="/static/svg/icons.svg#icon-arrow-up-right"></use></svg>
+    </div>
+  </a>
+
+  <!-- Quick Nav Grid (Animated Icon + Title Only) -->
+  <section class="space-y-3">
+    <h2 class="text-scale-lg font-bold text-ink-900">কুইক মেনু</h2>
+    <div class="grid grid-cols-4 gap-3">
+      {% set quick_items = [
+        ('টাস্ক', '/tasks', 'icon-task'),
+        ('মাইনিং', '/mining', 'icon-mining'),
+        ('জিমেইল সেল', '/tasks#gmail', 'icon-gmail'),
+        ('এফবি সেল', '/tasks#fb', 'icon-fb'),
+        ('ড্রাইভ অফার', '/tasks#drive', 'icon-drive'),
+        ('রেফার', '/refer', 'icon-refer'),
+        ('এজেন্ট', '/tasks#agent', 'icon-agent'),
+        ('স্পিন', '/tasks#spin', 'icon-spin'),
+        ('গেমস', '/tasks#games', 'icon-games'),
+        ('মিস্ট্রি বক্স', '/tasks#mystery', 'icon-mystery'),
+        ('হিস্ট্রি', '/profile#history', 'icon-history'),
+        ('উইথড্র', '/withdraw', 'icon-withdraw')
+      ] %}
+      {% for title, link, icon_id in quick_items %}
+      <a href="{{ link }}" class="glass-card p-3 flex flex-col items-center justify-center gap-2 text-center group hover:-translate-y-0.5 active:scale-95 transition duration-200">
+        <div class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-700 flex items-center justify-center group-hover:bg-sage-700 group-hover:text-white transition">
+          <svg class="w-5 h-5"><use href="/static/svg/icons.svg#{{ icon_id }}"></use></svg>
+        </div>
+        <span class="text-scale-sm font-semibold text-ink-900 leading-tight">{{ title }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Bottom Action CTAs (App Install without PWA word, Update, Channel, Support) -->
+  <section class="grid grid-cols-2 gap-3 pb-4">
+    <button data-install-app class="glass-card p-4 text-left hover:bg-sage-50 transition active:scale-95">
+      <p class="text-scale-base font-bold text-ink-900">অ্যাপ ইন্সটল</p>
+      <p class="text-scale-sm text-ink-600 mt-0.5">হোম স্ক্রিনে রাখুন</p>
+    </button>
+
+    <a href="/update" class="glass-card p-4 text-left hover:bg-sage-50 transition active:scale-95">
+      <p class="text-scale-base font-bold text-ink-900">আপডেট দেখুন</p>
+      <p class="text-scale-sm text-ink-600 mt-0.5">নতুন ফিচার ও নোটিশ</p>
+    </a>
+
+    <a href="{{ settings.channel_link or '#' }}" target="_blank" class="glass-card p-4 text-left hover:bg-sage-50 transition active:scale-95">
+      <p class="text-scale-base font-bold text-sage-700">চ্যানেল জয়েন</p>
+      <p class="text-scale-sm text-ink-600 mt-0.5">অফিসিয়াল পেমেন্ট প্রুফ</p>
+    </a>
+
+    <a href="{{ settings.support_link or '#' }}" target="_blank" class="glass-card p-4 text-left hover:bg-sage-50 transition active:scale-95">
+      <p class="text-scale-base font-bold text-ink-900">সাপোর্ট</p>
+      <p class="text-scale-sm text-ink-600 mt-0.5">সরাসরি হেল্পলাইন</p>
+    </a>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/mining.js"></script>
+{% endblock %}
