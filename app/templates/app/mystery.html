@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}মিস্ট্রি বক্স — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/app" class="w-9 h-9 rounded-full bg-surface/90 border border-sage-100 flex items-center justify-center text-ink-900">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div>
+        <h1 class="text-xl font-extrabold text-ink-900 leading-tight">মিস্ট্রি বক্স</h1>
+        <p class="text-[11px] text-ink-600">সিক্রেট কোড দিয়ে সারপ্রাইজ বোনাস আনলক করুন</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-sage-100 text-sage-900 text-xs font-extrabold">
+      {{ "%.2f"|format(user.balance) }}৳
+    </span>
+  </section>
+
+  <!-- Floating Decorative Coins Strip -->
+  <div class="space-y-4 pt-1 pb-2">
+
+    <!-- 1. GOLD MYSTERY BOX (LIVE & Admin Controlled) -->
+    <div class="rounded-[26px] p-5 bg-gradient-to-r from-[#F59E0B] via-[#D97706] to-[#1C1917] text-white shadow-[0_18px_38px_rgba(217,119,6,0.28)] relative overflow-hidden min-h-[168px] flex items-center justify-between">
+      <!-- Floating Gold Ring Accent -->
+      <span class="pointer-events-none absolute -top-4 left-28 w-10 h-10 rounded-full border-[5px] border-amber-200/60"></span>
+      <span class="pointer-events-none absolute -bottom-5 -left-4 w-24 h-24 rounded-full bg-yellow-300/20 blur-xl"></span>
+
+      <!-- Left Content -->
+      <div class="relative z-10 space-y-2.5 max-w-[58%]">
+        <div class="flex items-center gap-1.5">
+          <span class="en text-[10px] font-extrabold tracking-widest uppercase text-amber-100">LOOT BOX • LIVE</span>
+          <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+        </div>
+        <h2 class="en text-2xl font-extrabold leading-tight drop-shadow-sm">Gold Box</h2>
+
+        {% if active_gold_remaining > 0 %}
+        <p class="text-[11px] font-semibold text-amber-50/90">
+          বাকি স্লট: <strong class="num text-white">{{ active_gold_remaining }}</strong> জন
+        </p>
+        {% else %}
+        <p class="text-[11px] font-semibold text-amber-50/90">
+          কোড থাকলে এখনই ক্লেইম করুন
+        </p>
+        {% endif %}
+
+        <button type="button" onclick="openGoldModal()"
+          class="en inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/25 hover:bg-white/35 backdrop-blur-md border border-white/40 text-xs font-extrabold tracking-wider shadow-lg active:scale-95 transition">
+          <span>UNLOCK</span>
+          <span>›</span>
+        </button>
+      </div>
+
+      <!-- Right Glowing Gold Treasure Chest SVG -->
+      <div class="relative z-10 w-32 h-32 shrink-0 flex items-center justify-center animate-float-soft">
+        <svg viewBox="0 0 140 140" fill="none" class="w-full h-full drop-shadow-2xl">
+          <defs>
+            <radialGradient id="goldGlow" cx="50%" cy="52%" r="48%">
+              <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="goldLid" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FDE047"/>
+              <stop offset="100%" stop-color="#B45309"/>
+            </linearGradient>
+          </defs>
+          <!-- Glowing Inner Light -->
+          <circle cx="70" cy="70" r="46" fill="url(#goldGlow)"/>
+          <!-- Open Lid -->
+          <path d="M26 52C26 30 46 20 74 20H102C112 20 116 32 110 46L96 58H30L26 52Z" fill="url(#goldLid)" stroke="#78350F" stroke-width="2"/>
+          <!-- Bright Light Beam inside Box -->
+          <polygon points="34,58 98,58 92,78 40,78" fill="#FEF9C3"/>
+          <!-- Dark Metallic Box Body -->
+          <rect x="28" y="68" width="76" height="50" rx="14" fill="#292524" stroke="#FBBF24" stroke-width="2.5"/>
+          <!-- Side Glowing Emblem Ring -->
+          <circle cx="88" cy="93" r="13" fill="#1C1917" stroke="#FDE047" stroke-width="3"/>
+          <circle cx="88" cy="93" r="6" fill="#F59E0B"/>
+          <!-- Center Clasp -->
+          <rect x="44" y="62" width="14" height="16" rx="4" fill="#FBBF24"/>
+          <!-- Sparkles -->
+          <circle cx="48" cy="36" r="3" fill="#FEF9C3" class="animate-pulse"/>
+          <circle cx="96" cy="28" r="2.5" fill="#FFFFFF" class="animate-pulse"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 2. DIAMOND MYSTERY BOX (Next Update / Teaser) -->
+    <div class="rounded-[26px] p-5 bg-gradient-to-r from-[#8B5CF6] via-[#6D28D9] to-[#1E1B4B] text-white shadow-[0_18px_38px_rgba(109,40,217,0.28)] relative overflow-hidden min-h-[168px] flex items-center justify-between">
+      <!-- Decorative Diamond Accent -->
+      <span class="pointer-events-none absolute top-4 right-32 w-6 h-6 rotate-45 bg-fuchsia-300/35 border border-white/40 rounded-sm"></span>
+      <span class="pointer-events-none absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-fuchsia-400/20 blur-2xl"></span>
+
+      <!-- Left Content -->
+      <div class="relative z-10 space-y-2.5 max-w-[58%]">
+        <span class="en inline-block text-[10px] font-extrabold tracking-widest uppercase text-purple-100">
+          LOOT BOX • NEXT UPDATE
+        </span>
+        <h2 class="en text-2xl font-extrabold leading-tight drop-shadow-sm">Diamond Box</h2>
+        <p class="text-[11px] font-semibold text-purple-100/90">
+          পরবর্তী আপডেটে বিশাল মেগা রিওয়ার্ড
+        </p>
+
+        <button type="button" onclick="openDiamondModal()"
+          class="en inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/35 text-xs font-extrabold tracking-wider shadow-lg active:scale-95 transition">
+          <span>UNLOCK</span>
+          <span>›</span>
+        </button>
+      </div>
+
+      <!-- Right Glowing Diamond Chest SVG -->
+      <div class="relative z-10 w-32 h-32 shrink-0 flex items-center justify-center animate-float-soft">
+        <svg viewBox="0 0 140 140" fill="none" class="w-full h-full drop-shadow-2xl">
+          <defs>
+            <radialGradient id="diaGlow" cx="50%" cy="52%" r="48%">
+              <stop offset="0%" stop-color="#E9D5FF" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="diaLid" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#C4B5FD"/>
+              <stop offset="100%" stop-color="#5B21B6"/>
+            </linearGradient>
+          </defs>
+          <circle cx="70" cy="70" r="46" fill="url(#diaGlow)"/>
+          <path d="M26 52C26 30 46 20 74 20H102C112 20 116 32 110 46L96 58H30L26 52Z" fill="url(#diaLid)" stroke="#4C1D95" stroke-width="2"/>
+          <polygon points="34,58 98,58 92,78 40,78" fill="#F3E8FF"/>
+          <rect x="28" y="68" width="76" height="50" rx="14" fill="#1E1B4B" stroke="#C084FC" stroke-width="2.5"/>
+          <circle cx="88" cy="93" r="13" fill="#0F172A" stroke="#E879F9" stroke-width="3"/>
+          <polygon points="88,85 95,93 88,101 81,93" fill="#38BDF8"/>
+          <rect x="44" y="62" width="14" height="16" rx="4" fill="#A855F7"/>
+          <circle cx="52" cy="34" r="3" fill="#FFFFFF" class="animate-pulse"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Note -->
+  <div class="glass-card p-4 border border-sage-200/70 text-xs text-ink-600 leading-relaxed flex items-start gap-2.5">
+    <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-700 font-bold flex items-center justify-center shrink-0">i</span>
+    <p>গোল্ড বক্সের সিক্রেট কোড আমাদের অফিসিয়াল চ্যানেল ও আপডেট পেজে শেয়ার করা হয়। সীমিত সংখ্যক ইউজার আগে আসলে আগে পাবেন!</p>
+  </div>
+
+  <!-- User's Recent Mystery Claims -->
+  {% if my_claims %}
+  <section class="space-y-2 pb-4">
+    <h2 class="text-sm font-bold text-ink-900 px-1">আমার ক্লেইম হিস্ট্রি</h2>
+    <div class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/70">
+      {% for c in my_claims %}
+      <div class="p-3.5 flex items-center justify-between">
+        <div>
+          <p class="en text-sm font-bold text-ink-900">{{ c.mystery_boxes.title if c.mystery_boxes else 'Gold Mystery Box' }}</p>
+          <p class="num text-[10px] text-ink-400">{{ c.claimed_at[:10] }} • {{ c.claimed_at[11:16] }}</p>
+        </div>
+        <span class="num text-sm font-extrabold text-brand-green">+{{ "%.0f"|format(c.reward_amount) }}৳</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Gold Box Code Claim Modal -->
+  <div id="gold-modal" class="fixed inset-0 bg-ink-900/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-surface rounded-[28px] p-6 shadow-2xl space-y-4 text-center relative border border-amber-200">
+      <button type="button" onclick="closeGoldModal()" class="w-8 h-8 rounded-full bg-sage-50 text-ink-600 absolute top-4 right-4">✕</button>
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-white shadow-lg flex items-center justify-center">
+        <svg class="w-7 h-7"><use href="/static/svg/icons.svg?v=4#icon-mystery"></use></svg>
+      </div>
+      <div>
+        <h3 class="en text-xl font-extrabold text-ink-900">Gold Box Unlock</h3>
+        <p class="text-xs text-ink-600 mt-0.5">আপনার সিক্রেট কোডটি নিচে লিখুন</p>
+      </div>
+
+      <form id="gold-claim-form" class="space-y-3">
+        <input type="text" id="gold-code-input" required placeholder="যেমন: GOLD2025"
+          class="en uppercase w-full px-4 py-3.5 rounded-2xl bg-amber-50/70 border-2 border-amber-300 focus:border-amber-600 outline-none text-center text-lg font-extrabold tracking-widest text-ink-900" />
+        <button type="submit" id="gold-claim-btn"
+          class="w-full py-3.5 rounded-pill bg-gradient-to-r from-amber-500 to-orange-600 text-white font-extrabold shadow-lg active:scale-[0.99] transition">
+          ক্লেইম করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Diamond Teaser Modal -->
+  <div id="diamond-modal" class="fixed inset-0 bg-ink-900/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-surface rounded-[28px] p-6 shadow-2xl space-y-4 text-center relative border border-violet-200">
+      <button type="button" onclick="closeDiamondModal()" class="w-8 h-8 rounded-full bg-sage-50 text-ink-600 absolute top-4 right-4">✕</button>
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-violet-600 to-fuchsia-500 text-white shadow-lg flex items-center justify-center">
+        <svg class="w-7 h-7"><use href="/static/svg/icons.svg?v=4#icon-mystery"></use></svg>
+      </div>
+      <h3 class="en text-xl font-extrabold text-ink-900">Diamond Box</h3>
+      <p class="text-sm text-ink-600 leading-relaxed">
+        ডায়মন্ড মিস্ট্রি বক্সটি <strong>পরবর্তী আপডেটে</strong> চালু হতে যাচ্ছে! এতে থাকছে বড় ক্যাশ রিওয়ার্ড ও স্পেশাল বোনাস।
+      </p>
+      <button type="button" onclick="closeDiamondModal()" class="w-full py-3 rounded-pill bg-violet-600 text-white font-bold">
+        ঠিক আছে
+      </button>
+    </div>
+  </div>
+
+  <!-- Reward Success Burst Modal -->
+  <div id="gold-win-modal" class="fixed inset-0 bg-ink-900/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-surface rounded-[28px] p-7 shadow-2xl space-y-4 text-center">
+      <div class="mx-auto w-16 h-16 rounded-full bg-brand-green text-white shadow-glow flex items-center justify-center text-3xl">🎉</div>
+      <h3 class="text-xl font-extrabold text-ink-900">অভিনন্দন!</h3>
+      <p class="text-sm text-ink-600">আপনি গোল্ড মিস্ট্রি বক্স থেকে জিতেছেন</p>
+      <p id="gold-win-amount" class="num text-4xl font-extrabold text-amber-500">+0৳</p>
+      <button type="button" onclick="location.reload()" class="w-full py-3.5 rounded-pill bg-sage-700 text-white font-bold shadow-glow">
+        দারুণ!
+      </button>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openGoldModal() {
+    document.getElementById('gold-modal').classList.remove('hidden');
+  }
+  function closeGoldModal() {
+    document.getElementById('gold-modal').classList.add('hidden');
+  }
+  function openDiamondModal() {
+    document.getElementById('diamond-modal').classList.remove('hidden');
+  }
+  function closeDiamondModal() {
+    document.getElementById('diamond-modal').classList.add('hidden');
+  }
+
+  document.getElementById('gold-claim-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('gold-claim-btn');
+    const code = document.getElementById('gold-code-input').value.trim().toUpperCase();
+    btn.disabled = true;
+    btn.textContent = 'যাচাই হচ্ছে...';
+
+    try {
+      const res = await fetch('/api/earn/mystery/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'কোড সঠিক নয়');
+
+      closeGoldModal();
+      document.getElementById('gold-win-amount').textContent = `+${data.amount}৳`;
+      document.getElementById('gold-win-modal').classList.remove('hidden');
+    } catch (err) {
+      window.iqToast(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = 'ক্লেইম করুন';
+    }
+  });
+</script>
+{% endblock %}

@@ -344,3 +344,28 @@ async def drive_page(request: Request):
         "icon_id": "icon-drive",
         "icon_bg": "bg-teal-600",
     })
+
+
+@router.get("/mystery", response_class=HTMLResponse)
+async def mystery_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    db = get_db()
+    boxes = db.table("mystery_boxes").select("max_winners, claimed_count").eq("is_active", True).execute().data or []
+    active_gold_remaining = sum(max(0, int(b["max_winners"]) - int(b["claimed_count"])) for b in boxes)
+    my_claims = (
+        db.table("mystery_claims")
+        .select("*, mystery_boxes(title)")
+        .eq("user_id", user["id"])
+        .order("claimed_at", desc=True)
+        .limit(15)
+        .execute().data or []
+    )
+    return templates.TemplateResponse("app/mystery.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "active_gold_remaining": active_gold_remaining,
+        "my_claims": my_claims,
+    })

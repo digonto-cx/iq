@@ -70,3 +70,64 @@ async def create_withdraw(payload: WithdrawRequest, user: dict = Depends(require
     }).execute()
 
     return {"ok": True, "message": "উইথড্র রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!"}
+
+
+class MysteryClaimRequest(BaseModel):
+    code: str
+
+
+@router.post("/mystery/claim")
+async def claim_gold_mystery_box(payload: MysteryClaimRequest, user: dict = Depends(require_user)):
+    code = payload.code.strip().upper()
+    if not code:
+        raise HTTPException(status_code=400, detail="সিক্রেট কোড লিখুন।")
+
+    db = get_db()
+    box_res = db.table("mystery_boxes").select("*").eq("secret_code", code).limit(1).execute()
+    if not box_res.data:
+        raise HTTPException(status_code=404, detail="কোডটি সঠিক নয় বা মেয়াদ শেষ হয়ে গেছে।")
+
+    box = box_res.data[0]
+    if not box.get("is_active", True):
+        raise HTTPException(status_code=400, detail="এই বক্সটি বর্তমানে বন্ধ আছে।")
+
+    if int(box["claimed_count"]) >= int(box["max_winners"]):
+        raise HTTPException(status_code=400, detail="দুঃখিত! এই কোডের সবগুলো স্লট শেষ হয়ে গেছে।")
+
+    dup = (
+        db.table("mystery_claims")
+        .select("id")
+        .eq("box_id", box["id"])
+        .eq("user_id", user["id"])
+        .limit(1)
+        .execute()
+    )
+    if dup.data:
+        raise HTTPException(status_code=400, detail="আপনি ইতোমধ্যেই এই কোডটি ক্লেইম করেছেন।")
+
+    amount = float(box["reward_amount"])
+    db.table("mystery_claims").insert({
+        "box_id": box["id"],
+        "user_id": user["id"],
+        "reward_amount": amount
+    }).execute()
+
+    db.table("mystery_boxes").update({
+        "claimed_count": int(box["claimed_count"]) + 1
+    }).eq("id", box["id"]).execute()
+
+    db.table("users").update({
+        "balance": float(user["balance"]) + amount,
+        "total_earned": float(user["total_earned"]) + amount
+    }).eq("id", user["id"]).execute()
+
+    db.table("transactions").insert({
+        "user_id": user["id"],
+        "tx_type": "mystery_box",
+        "amount": amount,
+        "direction": "credit",
+        "description": f"Gold Mystery Box ({code})",
+        "status": "completed"
+    }).execute()
+
+    return {"ok": True, "amount": int(amount) if amount.is_integer() else amount}

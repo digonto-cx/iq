@@ -274,3 +274,46 @@ async def delete_update_post(update_id: int, admin: dict = Depends(require_admin
     db = get_db()
     db.table("app_updates").delete().eq("id", update_id).execute()
     return {"ok": True, "message": "পোস্ট ডিলিট হয়েছে।"}
+
+
+class MysteryBoxCreate(BaseModel):
+    title: str = "Gold Mystery Box"
+    secret_code: str
+    reward_amount: float
+    max_winners: int = 10
+
+
+@router.post("/mystery-boxes")
+async def create_mystery_box(payload: MysteryBoxCreate, admin: dict = Depends(require_admin)):
+    code = payload.secret_code.strip().upper()
+    if len(code) < 3 or payload.reward_amount <= 0 or payload.max_winners < 1:
+        raise HTTPException(status_code=400, detail="সঠিক কোড, পরিমাণ ও ইউজার সংখ্যা দিন।")
+    db = get_db()
+    dup = db.table("mystery_boxes").select("id").eq("secret_code", code).limit(1).execute()
+    if dup.data:
+        raise HTTPException(status_code=400, detail="এই কোডটি আগেই তৈরি করা আছে।")
+    db.table("mystery_boxes").insert({
+        "title": payload.title.strip() or "Gold Mystery Box",
+        "secret_code": code,
+        "reward_amount": float(payload.reward_amount),
+        "max_winners": int(payload.max_winners),
+        "is_active": True
+    }).execute()
+    return {"ok": True, "message": f"Gold Box কোড ({code}) তৈরি হয়েছে!"}
+
+
+@router.post("/mystery-boxes/{box_id}/toggle")
+async def toggle_mystery_box(box_id: str, admin: dict = Depends(require_admin)):
+    db = get_db()
+    r = db.table("mystery_boxes").select("is_active").eq("id", box_id).limit(1).execute()
+    if not r.data:
+        raise HTTPException(status_code=404, detail="পাওয়া যায়নি")
+    ns = not r.data[0]["is_active"]
+    db.table("mystery_boxes").update({"is_active": ns}).eq("id", box_id).execute()
+    return {"ok": True, "is_active": ns, "message": "স্ট্যাটাস আপডেট হয়েছে।"}
+
+
+@router.delete("/mystery-boxes/{box_id}")
+async def delete_mystery_box(box_id: str, admin: dict = Depends(require_admin)):
+    get_db().table("mystery_boxes").delete().eq("id", box_id).execute()
+    return {"ok": True, "message": "বক্স ডিলিট হয়েছে।"}
