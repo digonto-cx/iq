@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — InspireQ{% endblock %}
+
+{% block content %}
+  <div class="pt-4 pb-6 flex items-center justify-center min-h-[68vh]">
+    <div class="w-full glass-card p-7 text-center space-y-5 relative overflow-hidden border border-white shadow-glass">
+      <!-- Ambient Background SVG -->
+      <svg class="pointer-events-none absolute -top-8 -right-8 w-44 h-44 text-sage-200/70" viewBox="0 0 180 180" fill="none">
+        <circle cx="110" cy="65" r="56" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6"/>
+        <circle cx="110" cy="65" r="34" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+
+      <!-- Animated Icon Badge -->
+      <div class="relative mx-auto w-24 h-24 flex items-center justify-center">
+        <span class="absolute inset-0 rounded-[28px] {{ icon_bg }} opacity-15 animate-ping"></span>
+        <div class="relative w-20 h-20 rounded-[24px] {{ icon_bg }} text-white shadow-glow flex items-center justify-center animate-float-soft">
+          <svg class="w-10 h-10"><use href="/static/svg/icons.svg?v=4#{{ icon_id }}"></use></svg>
+        </div>
+      </div>
+
+      <div class="space-y-2 relative z-10">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-pill bg-sage-100 border border-sage-200 text-sage-900 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-brand-green animate-pulse"></span>
+          <span>শীঘ্রই আসছে</span>
+        </span>
+        <h1 class="text-2xl font-extrabold text-ink-900">{{ page_title }}</h1>
+        <p class="text-sm text-ink-600 leading-relaxed max-w-xs mx-auto">
+          {{ page_desc }}
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2.5 pt-2 relative z-10">
+        <a href="/income" class="w-full py-3.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white font-bold shadow-glow active:scale-[0.99] transition text-sm">
+          অন্যান্য আয়ের মাধ্যম দেখুন
+        </a>
+        <a href="/app" class="w-full py-3 rounded-pill bg-sage-50 border border-sage-200 text-sage-900 font-semibold text-sm hover:bg-sage-100 transition">
+          ← হোমে ফিরে যান
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -312,3 +312,35 @@ async def history_page(request: Request):
         "income_txs": income_txs,
         "withdrawals": withdrawals
     })
+
+
+@router.get("/games", response_class=HTMLResponse)
+async def games_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    return templates.TemplateResponse("app/coming_soon.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(get_db()),
+        "page_title": "মিনি গেমস",
+        "page_desc": "মজার সব মিনি গেম খেলে পয়েন্ট ও ক্যাশ রিওয়ার্ড জেতার সুবিধা খুব শীঘ্রই চালু হচ্ছে!",
+        "icon_id": "icon-games",
+        "icon_bg": "bg-violet-600",
+    })
+
+
+@router.get("/drive", response_class=HTMLResponse)
+async def drive_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    return templates.TemplateResponse("app/coming_soon.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(get_db()),
+        "page_title": "ড্রাইভ অফার",
+        "page_desc": "সকল সিমের সেরা ইন্টারনেট ও মিনিট ড্রাইভ অফার সেল করে কমিশন আয়ের সেকশনটি শীঘ্রই আসছে!",
+        "icon_id": "icon-drive",
+        "icon_bg": "bg-teal-600",
+    })
