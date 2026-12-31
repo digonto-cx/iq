@@ -1,5 +1,5 @@
 (function () {
-  const COOKIE_NAME = 'iq_device_sig';
+  const KEY = 'iq_device_sig';
 
   function getCookie(name) {
     const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
@@ -11,32 +11,39 @@
     document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
   }
 
-  function ensureDeviceCookie() {
-    let sig = getCookie(COOKIE_NAME);
-    if (!sig) {
+  function getPersistentDeviceToken() {
+    let cookieVal = getCookie(KEY);
+    let lsVal = null;
+    try { lsVal = localStorage.getItem(KEY); } catch {}
+
+    let token = cookieVal || lsVal;
+    if (!token) {
       if (window.crypto && window.crypto.getRandomValues) {
         const arr = new Uint8Array(16);
         window.crypto.getRandomValues(arr);
-        sig = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+        token = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
       } else {
-        sig = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        token = Math.random().toString(36).slice(2) + Date.now().toString(36);
       }
-      setCookie(COOKIE_NAME, sig, 730);
     }
-    return sig;
+    // Dual mirror: Cookie ডিলিট করলেও localStorage থেকে ফিরে আসবে
+    if (!cookieVal) setCookie(KEY, token, 730);
+    try { if (!lsVal) localStorage.setItem(KEY, token); } catch {}
+    return token;
   }
 
-  function getWebGLFingerprint() {
+  function getWebGLInfo() {
     try {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-      if (!gl) return 'no-webgl';
+      if (!gl) return { vendor: '', renderer: '' };
       const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-      const vendor = debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : '';
-      const renderer = debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : '';
-      return `${vendor}|${renderer}`;
+      return {
+        vendor: debugInfo ? (gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) || '') : '',
+        renderer: debugInfo ? (gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '') : ''
+      };
     } catch {
-      return 'webgl-err';
+      return { vendor: '', renderer: '' };
     }
   }
 
@@ -73,11 +80,13 @@
   }
 
   async function collectDevicePayload() {
-    ensureDeviceCookie();
+    const persistentToken = getPersistentDeviceToken();
+    const gl = getWebGLInfo();
 
     let deviceModel = '';
     let platformVer = '';
 
+    // HTTPS-এ Chrome এখান থেকে আসল ফোনের মডেল (যেমন SM-A546E) দেবে
     if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
       try {
         const hints = await navigator.userAgentData.getHighEntropyValues([
@@ -85,7 +94,7 @@
           'platform',
           'platformVersion'
         ]);
-        deviceModel = hints.model || '';
+        deviceModel = (hints.model || '').trim();
         platformVer = hints.platform ? `${hints.platform} ${hints.platformVersion || ''}`.trim() : '';
       } catch {}
     }
@@ -93,16 +102,21 @@
     const screenInfo = `${screen.width}x${screen.height}x${window.devicePixelRatio || 1}`;
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     const hardware = `${navigator.hardwareConcurrency || 0}-${navigator.deviceMemory || 0}`;
-    const rawFp = `${getWebGLFingerprint()}|${getCanvasHash()}|${hardware}|${tz}|${platformVer}`;
+    const rawFp = `${persistentToken}|${gl.vendor}|${gl.renderer}|${getCanvasHash()}|${hardware}|${tz}|${platformVer}`;
     const deviceFingerprint = await hashString(rawFp);
+
+    // Clean GPU short name (e.g. "Mali-G68" or "Adreno (TM) 610")
+    const gpuClean = (gl.renderer || '').replace(/^ANGLE \(|\)$/g, '').split(',')[0].trim().slice(0, 48);
 
     return {
       device_model: deviceModel,
+      gpu_renderer: gpuClean,
       device_fingerprint: deviceFingerprint,
+      persistent_token: persistentToken,
       screen_info: screenInfo
     };
   }
 
-  ensureDeviceCookie();
+  getPersistentDeviceToken();
   window.IQDevice = { collectDevicePayload };
 })();

@@ -25,6 +25,8 @@ class SignupRequest(BaseModel):
     device_model: str = ""
     device_fingerprint: str = ""
     screen_info: str = ""
+    gpu_renderer: str = ""
+    persistent_token: str = ""
 
 
 class LoginRequest(BaseModel):
@@ -33,6 +35,8 @@ class LoginRequest(BaseModel):
     device_model: str = ""
     device_fingerprint: str = ""
     screen_info: str = ""
+    gpu_renderer: str = ""
+    persistent_token: str = ""
 
 
 def _enroll_free_mining(db, user_id: str):
