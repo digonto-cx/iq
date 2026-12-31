@@ -326,23 +326,70 @@ async def admin_panel_page(request: Request):
     if not user or user.get("role") != "admin":
         return RedirectResponse(url="/app", status_code=302)
 
+    from datetime import timedelta
     db = get_db()
     cfg = _get_settings(db)
-    packages = db.table("mining_packages").select("*").order("sort_order").execute().data or []
-    payment_methods = db.table("payment_methods").select("*").order("sort_order").execute().data or []
+
+    # BST (UTC+6) Today & Yesterday ISO boundaries
+    now_bst = datetime.now(timezone.utc) + timedelta(hours=6)
+    today_start_bst = now_bst.replace(hour=0, minute=0, second=0, microsecond=0)
+    yesterday_start_bst = today_start_bst - timedelta(days=1)
+
+    today_start_utc = (today_start_bst - timedelta(hours=6)).isoformat()
+    yesterday_start_utc = (yesterday_start_bst - timedelta(hours=6)).isoformat()
+
+    all_users = db.table("users").select("id, created_at").execute().data or []
+    total_users = len(all_users)
+    today_users = sum(1 for u in all_users if (u.get("created_at") or "") >= today_start_utc)
+    yesterday_users = sum(1 for u in all_users if yesterday_start_utc <= (u.get("created_at") or "") < today_start_utc)
+
+    all_subs = db.table("task_submissions").select("id, status, created_at").execute().data or []
+    today_task_subs = sum(1 for s in all_subs if (s.get("created_at") or "") >= today_start_utc)
+    yesterday_task_subs = sum(1 for s in all_subs if yesterday_start_utc <= (s.get("created_at") or "") < today_start_utc)
+    pending_tasks_count = sum(1 for s in all_subs if s.get("status") == "pending")
+
+    pending_withdrawals = db.table("withdrawals").select("*, users(full_name)").eq("status", "pending").order("created_at", desc=True).execute().data or []
     pending_orders = db.table("mining_orders").select("*, users(full_name, email), mining_packages(name)").eq("status", "pending").order("created_at", desc=True).execute().data or []
     pending_milestones = db.table("refer_milestone_claims").select("*, users(full_name, email, valid_refer_count)").eq("status", "pending").order("created_at", desc=True).execute().data or []
-    imgbb_keys = db.table("imgbb_keys").select("*").order("usage_count", desc=False).execute().data or []
+    leadership_apps = db.table("leadership_applications").select("*, users(full_name, email)").eq("status", "pending").order("created_at", desc=True).execute().data or []
+
+    stats = {
+        "total_users": total_users,
+        "today_users": today_users,
+        "yesterday_users": yesterday_users,
+        "today_task_subs": today_task_subs,
+        "yesterday_task_subs": yesterday_task_subs,
+        "pending_tasks_count": pending_tasks_count,
+        "total_pending": pending_tasks_count + len(pending_withdrawals) + len(pending_orders) + len(pending_milestones) + len(leadership_apps),
+    }
 
     return templates.TemplateResponse("admin/panel.html", {
         "request": request,
         "user": user,
         "settings": cfg,
-        "packages": packages,
-        "payment_methods": payment_methods,
+        "stats": stats,
+        "pending_withdrawals": pending_withdrawals,
         "pending_orders": pending_orders,
         "pending_milestones": pending_milestones,
-        "imgbb_keys": imgbb_keys
+        "leadership_apps": leadership_apps,
+    })
+
+
+@router.get("/admin/settings", response_class=HTMLResponse)
+async def admin_settings_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+
+    db = get_db()
+    return templates.TemplateResponse("admin/settings.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "packages": db.table("mining_packages").select("*").order("sort_order").execute().data or [],
+        "payment_methods": db.table("payment_methods").select("*").order("sort_order").execute().data or [],
+        "imgbb_keys": db.table("imgbb_keys").select("*").order("usage_count", desc=False).execute().data or [],
+        "mystery_boxes": db.table("mystery_boxes").select("*").order("created_at", desc=True).execute().data or [],
     })
 
 

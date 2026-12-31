@@ -417,3 +417,34 @@ async def review_task_submission(sub_id: str, action: str, admin: dict = Depends
     else:
         db.table("task_submissions").update({"status": "rejected", "reviewed_at": now}).eq("id", sub_id).execute()
     return {"ok": True, "message": f"সাবমিশন {action} হয়েছে।"}
+
+
+@router.post("/withdrawals/{w_id}/{action}")
+async def review_withdrawal(w_id: str, action: str, admin: dict = Depends(require_admin)):
+    if action not in ("approve", "reject"):
+        raise HTTPException(status_code=400, detail="Invalid action")
+    db = get_db()
+    w_res = db.table("withdrawals").select("*").eq("id", w_id).eq("status", "pending").limit(1).execute()
+    if not w_res.data:
+        raise HTTPException(status_code=404, detail="পেন্ডিং উইথড্র পাওয়া যায়নি।")
+    w = w_res.data[0]
+    now = datetime.now(timezone.utc).isoformat()
+
+    if action == "approve":
+        db.table("withdrawals").update({"status": "paid", "processed_at": now}).eq("id", w_id).execute()
+        return {"ok": True, "message": "উইথড্র পেইড মার্ক করা হয়েছে!"}
+    else:
+        db.table("withdrawals").update({"status": "rejected", "processed_at": now}).eq("id", w_id).execute()
+        u_res = db.table("users").select("balance").eq("id", w["user_id"]).limit(1).execute()
+        if u_res.data:
+            amt = float(w["amount"])
+            db.table("users").update({"balance": float(u_res.data[0]["balance"]) + amt}).eq("id", w["user_id"]).execute()
+            db.table("transactions").insert({
+                "user_id": w["user_id"],
+                "tx_type": "refund",
+                "amount": amt,
+                "direction": "credit",
+                "description": f"উইথড্র রিজেক্ট রিফান্ড ({w['method']})",
+                "status": "completed"
+            }).execute()
+        return {"ok": True, "message": "উইথড্র রিজেক্ট ও টাকা রিফান্ড করা হয়েছে।"}
