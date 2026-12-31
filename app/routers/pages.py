@@ -350,7 +350,7 @@ async def admin_panel_page(request: Request):
 
     pending_withdrawals = db.table("withdrawals").select("*, users(full_name)").eq("status", "pending").order("created_at", desc=True).execute().data or []
     pending_orders = db.table("mining_orders").select("*, users(full_name, email), mining_packages(name)").eq("status", "pending").order("created_at", desc=True).execute().data or []
-    pending_milestones = db.table("refer_milestone_claims").select("*, users(full_name, email, valid_refer_count)").eq("status", "pending").order("created_at", desc=True).execute().data or []
+    pending_milestones = db.table("refer_milestone_claims").select("*, users!refer_milestone_claims_user_id_fkey(full_name, email, valid_refer_count)").eq("status", "pending").order("created_at", desc=True).execute().data or []
     leadership_apps = db.table("leadership_applications").select("*, users(full_name, email)").eq("status", "pending").order("created_at", desc=True).execute().data or []
 
     stats = {
