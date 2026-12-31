@@ -165,3 +165,40 @@ async def review_milestone_claim(claim_id: str, action: str, admin: dict = Depen
         }).eq("id", claim_id).execute()
 
     return {"ok": True, "message": f"মাইলস্টোন {action} সম্পন্ন হয়েছে।"}
+
+
+class ImgBBKeyCreate(BaseModel):
+    label: str = "ImgBB Key"
+    api_key: str
+
+
+@router.post("/imgbb-keys")
+async def add_imgbb_key(payload: ImgBBKeyCreate, admin: dict = Depends(require_admin)):
+    key = payload.api_key.strip()
+    label = payload.label.strip() or "ImgBB Key"
+    if len(key) < 12:
+        raise HTTPException(status_code=400, detail="সঠিক ImgBB API Key দিন।")
+    db = get_db()
+    existing = db.table("imgbb_keys").select("id").eq("api_key", key).limit(1).execute()
+    if existing.data:
+        raise HTTPException(status_code=400, detail="এই API Key-টি আগেই যুক্ত করা আছে।")
+    db.table("imgbb_keys").insert({"label": label, "api_key": key, "is_active": True}).execute()
+    return {"ok": True, "message": "ImgBB API Key যুক্ত হয়েছে!"}
+
+
+@router.post("/imgbb-keys/{key_id}/toggle")
+async def toggle_imgbb_key(key_id: str, admin: dict = Depends(require_admin)):
+    db = get_db()
+    res = db.table("imgbb_keys").select("is_active").eq("id", key_id).limit(1).execute()
+    if not res.data:
+        raise HTTPException(status_code=404, detail="Key পাওয়া যায়নি")
+    new_state = not res.data[0]["is_active"]
+    db.table("imgbb_keys").update({"is_active": new_state}).eq("id", key_id).execute()
+    return {"ok": True, "is_active": new_state, "message": "Key স্ট্যাটাস আপডেট হয়েছে।"}
+
+
+@router.delete("/imgbb-keys/{key_id}")
+async def delete_imgbb_key(key_id: str, admin: dict = Depends(require_admin)):
+    db = get_db()
+    db.table("imgbb_keys").delete().eq("id", key_id).execute()
+    return {"ok": True, "message": "ImgBB Key ডিলিট হয়েছে।"}

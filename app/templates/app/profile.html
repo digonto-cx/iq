@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}প্রোফাইল — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Reference-Style Cover Banner + Overlapping Avatar -->
+  <section class="-mx-4 -mt-2 relative">
+    <!-- Cover Image Area fading into canvas -->
+    <div class="h-36 w-full relative overflow-hidden bg-gradient-to-br from-sage-900 via-sage-700 to-brand-green">
+      {% if user.cover_url %}
+      <img id="profile-cover-img" src="{{ user.cover_url }}" alt="Cover" class="w-full h-full object-cover" />
+      {% else %}
+      <img id="profile-cover-img" src="" alt="" class="hidden w-full h-full object-cover" />
+      <svg class="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 400 160" fill="none">
+        <circle cx="320" cy="30" r="90" stroke="white" stroke-width="1.5" stroke-dasharray="6 6"/>
+        <path d="M0 110 C120 70 240 140 400 60" stroke="white" stroke-width="2"/>
+      </svg>
+      {% endif %}
+      <!-- Soft Bottom Fade into Light Theme -->
+      <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-canvas via-canvas/70 to-transparent"></div>
+
+      <!-- Cover Upload Trigger -->
+      <label for="cover-upload-input" class="absolute top-3 right-4 cursor-pointer px-3 py-1.5 rounded-pill bg-black/35 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition">
+        <span>কভার পরিবর্তন</span>
+      </label>
+      <input id="cover-upload-input" type="file" accept="image/*" class="hidden" />
+    </div>
+
+    <!-- Overlapping Centered Circular Avatar -->
+    <div class="relative -mt-12 flex flex-col items-center text-center px-4">
+      <div class="relative">
+        <div class="w-24 h-24 rounded-full bg-surface ring-4 ring-canvas shadow-glass overflow-hidden flex items-center justify-center">
+          {% if user.avatar_url %}
+          <img id="profile-avatar-img" src="{{ user.avatar_url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover" />
+          {% else %}
+          <img id="profile-avatar-img" src="" alt="" class="hidden w-full h-full object-cover" />
+          <span id="profile-avatar-fallback" class="w-full h-full bg-gradient-to-tr from-sage-700 to-brand-green text-white font-english font-extrabold text-3xl flex items-center justify-center">
+            {{ user.full_name[0]|upper }}
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Tiny Camera Upload Button (Uploads to ImgBB Load Balancer) -->
+        <label for="avatar-upload-input" aria-label="Change avatar"
+          class="cursor-pointer w-8 h-8 rounded-full bg-ink-900 text-white border-2 border-canvas shadow-soft flex items-center justify-center absolute bottom-0 right-0 hover:bg-sage-700 active:scale-90 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h4l2-2h6l2 2h4v12H3V7z"/><circle cx="12" cy="13" r="3"/>
+          </svg>
+        </label>
+        <input id="avatar-upload-input" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <h1 class="text-xl font-bold text-ink-900 mt-3">{{ user.full_name }}</h1>
+      <p class="en text-xs text-ink-400 mt-0.5">{{ user.email }} • {{ user.refer_code }}</p>
+    </div>
+  </section>
+
+  <!-- Reference-Style 3-Column Clean Stats Row -->
+  <section class="grid grid-cols-3 divide-x divide-sage-200/80 py-2 text-center">
+    <div>
+      <p class="num text-xl font-extrabold text-ink-900">{{ "%.0f"|format(user.balance) }}৳</p>
+      <p class="text-[11px] text-ink-400 font-medium">ব্যালেন্স</p>
+    </div>
+    <div>
+      <p class="num text-xl font-extrabold text-ink-900">{{ user.valid_refer_count }}</p>
+      <p class="text-[11px] text-ink-400 font-medium">সফল রেফার</p>
+    </div>
+    <div>
+      <p class="num text-xl font-extrabold text-sage-700">{{ "%.0f"|format(user.total_earned) }}৳</p>
+      <p class="text-[11px] text-ink-400 font-medium">মোট আয়</p>
+    </div>
+  </section>
+
+  <!-- Reference-Style Clean Action Rows -->
+  <section class="space-y-2.5">
+    <h2 class="text-base font-bold text-ink-900 px-1">আমার একাউন্ট</h2>
+
+    <div class="space-y-2">
+      <a href="/mining" class="glass-card px-4 py-3.5 flex items-center justify-between active:scale-[0.99] transition">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-sage-50 text-sage-700 flex items-center justify-center">
+            <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-mining"></use></svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-900">আমার মাইনিং প্ল্যান</p>
+            <p class="text-xs text-ink-400">স্পিড আপগ্রেড ও ক্লেইম স্ট্যাটাস</p>
+          </div>
+        </div>
+        <span class="text-ink-400 font-bold text-lg">›</span>
+      </a>
+
+      <a href="/refer" class="glass-card px-4 py-3.5 flex items-center justify-between active:scale-[0.99] transition">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-sage-50 text-sage-700 flex items-center justify-center">
+            <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-refer"></use></svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-900">রেফার ও মাইলস্টোন</p>
+            <p class="text-xs text-ink-400"><span class="num">50/100</span> রেফার স্পেশাল বোনাস</p>
+          </div>
+        </div>
+        <span class="text-ink-400 font-bold text-lg">›</span>
+      </a>
+
+      <a href="/withdraw" class="glass-card px-4 py-3.5 flex items-center justify-between active:scale-[0.99] transition">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-sage-50 text-sage-700 flex items-center justify-center">
+            <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-withdraw"></use></svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-ink-900">উইথড্র ও পেমেন্ট</p>
+            <p class="text-xs text-ink-400">সর্বনিম্ন <span class="num">370৳</span> উত্তোলন</p>
+          </div>
+        </div>
+        <span class="text-ink-400 font-bold text-lg">›</span>
+      </a>
+
+      <div class="glass-card px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-sage-50 text-sage-700 flex items-center justify-center">
+            <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-agent"></use></svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-ink-900">ভেরিফাইড ডিভাইস</p>
+            <p class="en text-xs text-ink-400 truncate max-w-[180px]">{{ user.signup_device_name or 'Registered Device' }}</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-pill bg-brand-green/15 text-sage-900 text-[10px] font-bold">সুরক্ষিত</span>
+      </div>
+
+      {% if user.role == 'admin' %}
+      <a href="/admin" class="rounded-2xl px-4 py-3.5 bg-gradient-to-r from-sage-900 to-sage-700 text-white shadow-glow flex items-center justify-between active:scale-[0.99] transition">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center font-bold">A</div>
+          <div>
+            <p class="text-sm font-bold">অ্যাডমিন কন্ট্রোল প্যানেল</p>
+            <p class="text-xs text-white/75">ImgBB Keys, নোটিশ ও অনুমোদন</p>
+          </div>
+        </div>
+        <span class="font-bold text-lg">›</span>
+      </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Unified Transaction History -->
+  <section id="history" class="space-y-2 pb-2">
+    <h2 class="text-base font-bold text-ink-900 px-1">লেনদেনের হিস্ট্রি</h2>
+    <div class="divide-y divide-sage-200/70">
+      {% for tx in transactions %}
+      <div class="py-3 px-1 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-semibold text-ink-900">{{ tx.description }}</p>
+          <p class="en text-[11px] text-ink-400">{{ tx.tx_type }} • {{ tx.status }}</p>
+        </div>
+        <span class="num text-sm font-extrabold {{ 'text-sage-700' if tx.direction == 'credit' else 'text-red-500' }}">
+          {{ '+' if tx.direction == 'credit' else '-' }}{{ tx.amount|int }}৳
+        </span>
+      </div>
+      {% else %}
+      <p class="py-6 text-center text-xs text-ink-400">এখনো কোনো লেনদেন নেই।</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <form action="/api/auth/logout" method="POST" class="pb-4">
+    <button type="submit" class="w-full py-3.5 rounded-pill bg-red-50 text-red-600 font-bold text-sm hover:bg-red-100 transition">
+      লগআউট করুন
+    </button>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function uploadProfileMedia(inputEl, endpoint, imgEl, fallbackEl) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      return window.iqToast('ছবির সাইজ সর্বোচ্চ 5 MB হতে পারবে।', 'error');
+    }
+
+    const fd = new FormData();
+    fd.append('file', file);
+    window.iqToast('ছবি আপলোড হচ্ছে...', 'info');
+
+    try {
+      const res = await fetch(endpoint, { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'আপলোড ব্যর্থ হয়েছে');
+
+      imgEl.src = data.url;
+      imgEl.classList.remove('hidden');
+      if (fallbackEl) fallbackEl.classList.add('hidden');
+      window.iqToast(data.message || 'আপডেট সম্পন্ন হয়েছে!', 'success');
+    } catch (err) {
+      window.iqToast(err.message, 'error');
+    } finally {
+      inputEl.value = '';
+    }
+  }
+
+  document.getElementById('avatar-upload-input').addEventListener('change', (e) => {
+    uploadProfileMedia(
+      e.target,
+      '/api/upload/profile-avatar',
+      document.getElementById('profile-avatar-img'),
+      document.getElementById('profile-avatar-fallback')
+    );
+  });
+
+  document.getElementById('cover-upload-input').addEventListener('change', (e) => {
+    uploadProfileMedia(
+      e.target,
+      '/api/upload/profile-cover',
+      document.getElementById('profile-cover-img'),
+      null
+    );
+  });
+</script>
+{% endblock %}

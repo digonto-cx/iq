@@ -7,7 +7,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
-from app.routers import pages, auth, mining, refer, tasks_earn, admin
+from app.routers import pages, auth, mining, refer, tasks_earn, admin, upload
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -61,6 +61,7 @@ app.include_router(mining.router, prefix="/api/mining", tags=["Mining"])
 app.include_router(refer.router, prefix="/api/refer", tags=["Refer"])
 app.include_router(tasks_earn.router, prefix="/api/earn", tags=["Earn"])
 app.include_router(admin.router, prefix="/api/admin", tags=["Admin"])
+app.include_router(upload.router, prefix="/api/upload", tags=["Upload"])
 
 
 if __name__ == "__main__":

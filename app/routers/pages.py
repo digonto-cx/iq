@@ -238,6 +238,7 @@ async def admin_panel_page(request: Request):
     payment_methods = db.table("payment_methods").select("*").order("sort_order").execute().data or []
     pending_orders = db.table("mining_orders").select("*, users(full_name, email), mining_packages(name)").eq("status", "pending").order("created_at", desc=True).execute().data or []
     pending_milestones = db.table("refer_milestone_claims").select("*, users(full_name, email, valid_refer_count)").eq("status", "pending").order("created_at", desc=True).execute().data or []
+    imgbb_keys = db.table("imgbb_keys").select("*").order("usage_count", desc=False).execute().data or []
 
     return templates.TemplateResponse("admin/panel.html", {
         "request": request,
@@ -246,5 +247,6 @@ async def admin_panel_page(request: Request):
         "packages": packages,
         "payment_methods": payment_methods,
         "pending_orders": pending_orders,
-        "pending_milestones": pending_milestones
+        "pending_milestones": pending_milestones,
+        "imgbb_keys": imgbb_keys
     })
