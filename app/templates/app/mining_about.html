@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}আমাদের মাইনিং ও স্বচ্ছতা — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Minimal Top Header -->
+  <section class="flex items-center gap-3 pt-1">
+    <a href="/mining" class="w-9 h-9 rounded-full bg-surface/90 border border-sage-100 flex items-center justify-center text-ink-900 shrink-0">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </a>
+    <div>
+      <h1 class="text-lg font-extrabold text-ink-900 leading-tight">আমাদের স্বচ্ছতা নীতি</h1>
+      <p class="text-[11px] text-ink-400">আপনার টাকা কোথায় যায় ও কিভাবে আয় হয়</p>
+    </div>
+  </section>
+
+  <!-- Open Editorial Hero (No heavy card spam) -->
+  <section class="pt-2 space-y-3">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-pill bg-sage-100 text-sage-900 text-[11px] font-bold">
+      <span class="w-2 h-2 rounded-full bg-brand-green"></span>
+      <span><span class="num">100%</span> স্বচ্ছ ও রিজার্ভ সুরক্ষিত মডেল</span>
+    </span>
+    <h2 class="text-2xl font-extrabold text-ink-900 leading-snug">
+      আমরা কিভাবে <span class="text-sage-700">মাইনিং-এ টাকা</span> দেই?
+    </h2>
+    <p class="text-sm text-ink-600 leading-relaxed">
+      <strong class="en text-ink-900">InspireQ</strong> কোনো কাল্পনিক পয়েন্টের ওপর চলে না। আমাদের প্রতিটি প্রজেক্ট বাস্তব ডিজিটাল সম্পদ ও বিনিয়োগের সাথে যুক্ত—যাতে আপনার আয়ের উৎস সবসময় পরিষ্কার ও নির্ভরযোগ্য থাকে।
+    </p>
+  </section>
+
+  <!-- Visual 50% / 50% Fund Allocation Bar (Clean SVG/CSS, Single Soft Block) -->
+  <section class="rounded-[24px] p-5 bg-gradient-to-br from-white via-[#F1FAF6] to-[#DCF0E7] border border-sage-200/80 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-extrabold text-ink-900">ফান্ড বণ্টনের বাস্তব হিসাব</h3>
+      <span class="num text-xs font-extrabold text-sage-700">50% + 50%</span>
+    </div>
+
+    <!-- Segmented Allocation Bar -->
+    <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-sage-100">
+      <div class="w-1/2 bg-gradient-to-r from-sage-700 to-brand-green h-full"></div>
+      <div class="w-1/2 bg-ink-900 h-full"></div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 pt-1">
+      <div class="space-y-1">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-sage-700"></span>
+          <span class="num text-sm font-extrabold text-ink-900">50%</span>
+          <span class="text-xs font-bold text-ink-600">ক্লাউড মাইনিং</span>
+        </div>
+        <p class="text-xs text-ink-600 leading-relaxed">
+          ক্লাউড কম্পিউটার ভাড়া করে <strong class="en text-ink-900">LTC, Ethereum</strong> ও <strong class="en text-ink-900">Bitcoin</strong> মাইনিং করা হয়।
+        </p>
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-ink-900"></span>
+          <span class="num text-sm font-extrabold text-ink-900">50%</span>
+          <span class="text-xs font-bold text-ink-600">শেয়ার মার্কেট</span>
+        </div>
+        <p class="text-xs text-ink-600 leading-relaxed">
+          বাকি অর্ধেক অর্থ শেয়ার মার্কেটে বিনিয়োগ করে প্রফিট মেম্বারদের সাথে শেয়ার করা হয়।
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open Low-Card Editorial Content (Separated by Clean Hairlines) -->
+  <section class="divide-y divide-sage-200/80 text-sm">
+
+    <!-- 1. Loss Protection -->
+    <div class="py-5 space-y-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-emerald-100 text-sage-700 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4"><use href="/static/svg/icons.svg?v=4#icon-agent"></use></svg>
+        </span>
+        <h3 class="text-base font-extrabold text-ink-900">লস হলে কি আপনার টাকা হারাবে?</h3>
+      </div>
+      <p class="text-ink-600 leading-relaxed pl-10">
+        <strong class="text-ink-900">একদমই না।</strong> মার্কেট বা মাইনিংয়ে কখনো ওঠানামা বা সাময়িক লস হলে তার দায় ইউজারের নয়। আমাদের আলাদা <strong>রিজার্ভ প্রটেকশন ফান্ড</strong> থেকে সেই ঘাটতি আমরাই পূরণ করে দেই, যাতে আপনার প্রাপ্য রিটার্ন অক্ষুণ্ণ থাকে।
+      </p>
+    </div>
+
+    <!-- 2. Why Free Mining Claim -->
+    <div class="py-5 space-y-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4"><use href="/static/svg/icons.svg?v=4#icon-mystery"></use></svg>
+        </span>
+        <h3 class="text-base font-extrabold text-ink-900">ফ্রি ক্লেইম কেন দেওয়া হয়?</h3>
+      </div>
+      <p class="text-ink-600 leading-relaxed pl-10">
+        প্রতি <span class="num font-bold">8</span> ঘণ্টায় <span class="num font-bold">9৳</span> ফ্রি মাইনিং সম্পূর্ণভাবে আমাদের <strong>মার্কেটিং ও প্রচার বাজেট</strong>। আমরা চাই নতুন প্রতিটি মেম্বার কোনো টাকা খরচ না করেই আগে আমাদের সিস্টেম ও বিশ্বস্ততা নিজে যাচাই করে দেখুন।
+      </p>
+    </div>
+
+    <!-- 3. Cloud Hardware & Multi-Asset Strategy -->
+    <div class="py-5 space-y-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4"><use href="/static/svg/icons.svg?v=4#icon-mining"></use></svg>
+        </span>
+        <h3 class="text-base font-extrabold text-ink-900">একক ঝুঁকি নয়, ডাইভার্সিফাইড আয়</h3>
+      </div>
+      <p class="text-ink-600 leading-relaxed pl-10">
+        শুধু একটি ক্রিপ্টো বা একটি শেয়ারের ওপর নির্ভর না করে আমরা <strong class="en">Litecoin (LTC), Ethereum (ETH), Bitcoin (BTC)</strong> ও স্থিতিশীল শেয়ার পোর্টফোলিওতে ফান্ড ভাগ করে পরিচালনা করি—ফলে আয়ের প্রবাহ থাকে তুলনামূলকভাবে স্থির।
+      </p>
+    </div>
+
+    <!-- 4. Trust Checklist -->
+    <div class="py-5 space-y-3">
+      <h3 class="text-base font-extrabold text-ink-900">কেন মেম্বাররা আমাদের ওপর ভরসা করেন?</h3>
+      <ul class="space-y-2 text-xs sm:text-sm text-ink-600">
+        <li class="flex items-center gap-2.5"><span class="text-brand-green font-extrabold">✓</span><span>প্রতিটি লেনদেনের স্বচ্ছ ও স্থায়ী <strong class="text-ink-900">ডিজিটাল রশিদ হিস্ট্রি</strong>।</span></li>
+        <li class="flex items-center gap-2.5"><span class="text-brand-green font-extrabold">✓</span><span>অ্যান্টি-ফ্রড ও ডিভাইস ভেরিফিকেশনের মাধ্যমে <strong class="text-ink-900">সুরক্ষিত একাউন্ট</strong>।</span></li>
+        <li class="flex items-center gap-2.5"><span class="text-brand-green font-extrabold">✓</span><span>কমিউনিটি চ্যানেলে নিয়মিত <strong class="text-ink-900">পেমেন্ট প্রুফ ও আপডেট</strong> প্রকাশ।</span></li>
+        <li class="flex items-center gap-2.5"><span class="text-brand-green font-extrabold">✓</span><span>সরাসরি Telegram-এ <strong class="num text-ink-900">24/7</strong> সাপোর্ট ব্যবস্থা।</span></li>
+      </ul>
+    </div>
+
+    <!-- 5. Minimal Native FAQ -->
+    <div class="py-5 space-y-2.5">
+      <h3 class="text-base font-extrabold text-ink-900">সাধারণ প্রশ্নোত্তর</h3>
+
+      <details class="group border-b border-sage-100 pb-2.5">
+        <summary class="cursor-pointer font-bold text-ink-900 flex items-center justify-between list-none">
+          <span>মাইনিং করতে কি ফোনের চার্জ বা ইন্টারনেট বেশি কাটে?</span>
+          <span class="text-sage-700 font-extrabold group-open:rotate-45 transition">+</span>
+        </summary>
+        <p class="text-xs text-ink-600 mt-1.5 leading-relaxed">
+          না। সকল মাইনিং আমাদের ভাড়া করা ক্লাউড কম্পিউটারে চলে—আপনাকে শুধু সময় হলে অ্যাপে এসে ক্লেইম করতে হয়।
+        </p>
+      </details>
+
+      <details class="group border-b border-sage-100 pb-2.5">
+        <summary class="cursor-pointer font-bold text-ink-900 flex items-center justify-between list-none">
+          <span>প্যাকেজ না কিনেও কি আয় করা যাবে?</span>
+          <span class="text-sage-700 font-extrabold group-open:rotate-45 transition">+</span>
+        </summary>
+        <p class="text-xs text-ink-600 mt-1.5 leading-relaxed">
+          হ্যাঁ! ফ্রি মাইনিং (<span class="num">3</span> দিন), ডেইলি টাস্ক, স্পিন, মিস্ট্রি বক্স এবং রেফার করে কোনো ইনভেস্টমেন্ট ছাড়াই আয় করতে পারবেন।
+        </p>
+      </details>
+
+      <details class="group pb-1">
+        <summary class="cursor-pointer font-bold text-ink-900 flex items-center justify-between list-none">
+          <span>কোনো সমস্যা হলে কোথায় যোগাযোগ করবো?</span>
+          <span class="text-sage-700 font-extrabold group-open:rotate-45 transition">+</span>
+        </summary>
+        <p class="text-xs text-ink-600 mt-1.5 leading-relaxed">
+          নিচের ডান কোণায় থাকা Telegram আইকনে ট্যাপ করলেই সরাসরি আমাদের অফিসিয়াল সাপোর্ট টিমের সাথে কথা বলতে পারবেন।
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Clean Bottom CTA -->
+  <div class="pt-2 pb-5 space-y-2.5">
+    <a href="/mining" class="block w-full py-4 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white text-center font-bold shadow-glow active:scale-[0.99] transition">
+      মাইনিং প্ল্যানগুলো দেখুন →
+    </a>
+    <p class="text-center text-[11px] text-ink-400">
+      স্বচ্ছতা • সুরক্ষা • নির্ভরযোগ্যতা — <span class="en font-semibold">InspireQ</span>
+    </p>
+  </div>
+{% endblock %}
