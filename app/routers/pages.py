@@ -1,0 +1,220 @@
+from datetime import datetime, timezone
+from fastapi import APIRouter, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+
+from app.core.database import get_db
+from app.core.security import get_current_user_optional
+
+router = APIRouter()
+templates = Jinja2Templates(directory="app/templates")
+
+
+def _get_settings(db):
+    res = db.table("app_settings").select("*").eq("id", 1).limit(1).execute()
+    return res.data[0] if res.data else {}
+
+
+def _get_greeting():
+    # Bangladesh Standard Time (UTC+6)
+    hour = (datetime.now(timezone.utc).hour + 6) % 24
+    if 5 <= hour < 12:
+        return "Good Morning"
+    elif 12 <= hour < 17:
+        return "Good Afternoon"
+    elif 17 <= hour < 21:
+        return "Good Evening"
+    return "Good Night"
+
+
+@router.get("/", response_class=HTMLResponse)
+async def landing_page(request: Request):
+    user = await get_current_user_optional(request)
+    if user:
+        return RedirectResponse(url="/app", status_code=302)
+    return templates.TemplateResponse("landing.html", {"request": request})
+
+
+@router.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request):
+    user = await get_current_user_optional(request)
+    if user:
+        return RedirectResponse(url="/app", status_code=302)
+    return templates.TemplateResponse("auth/login.html", {"request": request})
+
+
+@router.get("/signup", response_class=HTMLResponse)
+async def signup_page(request: Request, ref: str = ""):
+    user = await get_current_user_optional(request)
+    if user:
+        return RedirectResponse(url="/app", status_code=302)
+    return templates.TemplateResponse("auth/signup.html", {"request": request, "ref_code": ref})
+
+
+@router.get("/app", response_class=HTMLResponse)
+async def dashboard_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+
+    db = get_db()
+    cfg = _get_settings(db)
+
+    # Free Mining Plan for Dashboard Balance Card
+    plans_res = (
+        db.table("user_mining_plans")
+        .select("*, mining_packages(*)")
+        .eq("user_id", user["id"])
+        .eq("status", "active")
+        .execute()
+    )
+    free_plan = next((p for p in (plans_res.data or []) if p["mining_packages"]["is_free"]), None)
+
+    return templates.TemplateResponse("app/dashboard.html", {
+        "request": request,
+        "user": user,
+        "settings": cfg,
+        "greeting": _get_greeting(),
+        "free_plan": free_plan
+    })
+
+
+@router.get("/mining", response_class=HTMLResponse)
+async def mining_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+
+    db = get_db()
+    packages = db.table("mining_packages").select("*").eq("is_active", True).order("sort_order").execute().data or []
+    user_plans = (
+        db.table("user_mining_plans")
+        .select("*, mining_packages(*)")
+        .eq("user_id", user["id"])
+        .eq("status", "active")
+        .execute().data or []
+    )
+    payment_methods = db.table("payment_methods").select("*").eq("is_active", True).order("sort_order").execute().data or []
+
+    active_by_pkg = {p["package_id"]: p for p in user_plans}
+
+    return templates.TemplateResponse("app/mining.html", {
+        "request": request,
+        "user": user,
+        "packages": packages,
+        "active_by_pkg": active_by_pkg,
+        "payment_methods": payment_methods
+    })
+
+
+@router.get("/mining_about", response_class=HTMLResponse)
+async def mining_about_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    return templates.TemplateResponse("app/mining_about.html", {"request": request, "user": user})
+
+
+@router.get("/refer", response_class=HTMLResponse)
+async def refer_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+
+    db = get_db()
+    cfg = _get_settings(db)
+    claims = db.table("refer_milestone_claims").select("*").eq("user_id", user["id"]).execute().data or []
+    claims_map = {c["milestone_target"]: c for c in claims}
+    logs = (
+        db.table("referral_logs")
+        .select("*")
+        .eq("referrer_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(20)
+        .execute().data or []
+    )
+
+    return templates.TemplateResponse("app/refer.html", {
+        "request": request,
+        "user": user,
+        "settings": cfg,
+        "claims_map": claims_map,
+        "logs": logs
+    })
+
+
+@router.get("/tasks", response_class=HTMLResponse)
+async def tasks_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    return templates.TemplateResponse("app/tasks.html", {"request": request, "user": user})
+
+
+@router.get("/withdraw", response_class=HTMLResponse)
+async def withdraw_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    db = get_db()
+    history = (
+        db.table("withdrawals")
+        .select("*")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(15)
+        .execute().data or []
+    )
+    return templates.TemplateResponse("app/withdraw.html", {"request": request, "user": user, "history": history})
+
+
+@router.get("/profile", response_class=HTMLResponse)
+async def profile_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    db = get_db()
+    txs = db.table("transactions").select("*").eq("user_id", user["id"]).order("created_at", desc=True).limit(20).execute().data or []
+    return templates.TemplateResponse("app/profile.html", {"request": request, "user": user, "transactions": txs})
+
+
+@router.get("/video", response_class=HTMLResponse)
+async def video_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    cfg = _get_settings(get_db())
+    return templates.TemplateResponse("app/video.html", {"request": request, "user": user, "settings": cfg})
+
+
+@router.get("/update", response_class=HTMLResponse)
+async def update_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    updates = get_db().table("app_updates").select("*").eq("is_published", True).order("created_at", desc=True).execute().data or []
+    return templates.TemplateResponse("app/update.html", {"request": request, "user": user, "updates": updates})
+
+
+@router.get("/admin", response_class=HTMLResponse)
+async def admin_panel_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+
+    db = get_db()
+    cfg = _get_settings(db)
+    packages = db.table("mining_packages").select("*").order("sort_order").execute().data or []
+    payment_methods = db.table("payment_methods").select("*").order("sort_order").execute().data or []
+    pending_orders = db.table("mining_orders").select("*, users(full_name, email), mining_packages(name)").eq("status", "pending").order("created_at", desc=True).execute().data or []
+    pending_milestones = db.table("refer_milestone_claims").select("*, users(full_name, email, valid_refer_count)").eq("status", "pending").order("created_at", desc=True).execute().data or []
+
+    return templates.TemplateResponse("admin/panel.html", {
+        "request": request,
+        "user": user,
+        "settings": cfg,
+        "packages": packages,
+        "payment_methods": payment_methods,
+        "pending_orders": pending_orders,
+        "pending_milestones": pending_milestones
+    })
