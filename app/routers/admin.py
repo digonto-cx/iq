@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from pydantic import BaseModel
 
 from app.core.database import get_db
@@ -18,6 +18,8 @@ class SettingsUpdate(BaseModel):
     support_link: str = ""
     channel_link: str = ""
     tutorial_video_url: str = ""
+    tg_bot_token: str = ""
+    tg_channel_username: str = ""
 
 
 class PaymentMethodCreate(BaseModel):
@@ -202,3 +204,73 @@ async def delete_imgbb_key(key_id: str, admin: dict = Depends(require_admin)):
     db = get_db()
     db.table("imgbb_keys").delete().eq("id", key_id).execute()
     return {"ok": True, "message": "ImgBB Key ডিলিট হয়েছে।"}
+
+
+@router.post("/updates")
+async def create_update_post(
+    caption: str = Form(""),
+    post_to_tg: bool = Form(True),
+    image: UploadFile | None = File(None),
+    admin: dict = Depends(require_admin),
+):
+    from app.core.imgbb import upload_to_imgbb
+    from app.core.telegram_bot import post_to_telegram_channel
+
+    caption_clean = caption.strip()
+    image_url = None
+
+    if image and image.filename:
+        if image.content_type not in {"image/jpeg", "image/png", "image/webp", "image/gif"}:
+            raise HTTPException(status_code=400, detail="শুধুমাত্র JPG, PNG, WEBP বা GIF ছবি আপলোড করা যাবে।")
+        content = await image.read()
+        if len(content) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="ছবির সাইজ সর্বোচ্চ 5 MB হতে পারবে।")
+        if content:
+            uploaded = await upload_to_imgbb(content, image.filename)
+            image_url = uploaded["url"]
+
+    if not caption_clean and not image_url:
+        raise HTTPException(status_code=400, detail="কমপক্ষে একটি ছবি অথবা ক্যাপশন দিন।")
+
+    db = get_db()
+    tg_posted = False
+    tg_message_id = None
+    tg_note = ""
+
+    if post_to_tg:
+        cfg_res = db.table("app_settings").select("tg_bot_token, tg_channel_username").eq("id", 1).limit(1).execute()
+        cfg = cfg_res.data[0] if cfg_res.data else {}
+        tg_res = await post_to_telegram_channel(
+            cfg.get("tg_bot_token"),
+            cfg.get("tg_channel_username"),
+            caption_clean,
+            image_url,
+        )
+        tg_posted = bool(tg_res.get("sent"))
+        tg_message_id = tg_res.get("message_id")
+        if tg_posted:
+            tg_note = " এবং Telegram চ্যানেলে অটো পোস্ট হয়েছে!"
+        elif tg_res.get("reason") == "NOT_CONFIGURED":
+            tg_note = " (Telegram বট সেট করা হলে চ্যানেলেও অটো যাবে)"
+        else:
+            tg_note = f" (TG স্কিপড: {tg_res.get('reason')})"
+
+    db.table("app_updates").insert({
+        "caption": caption_clean,
+        "description": caption_clean,
+        "title": "আপডেট",
+        "version": "1.0",
+        "image_url": image_url,
+        "tg_posted": tg_posted,
+        "tg_message_id": tg_message_id,
+        "is_published": True,
+    }).execute()
+
+    return {"ok": True, "message": "আপডেট পোস্ট প্রকাশিত হয়েছে" + tg_note}
+
+
+@router.delete("/updates/{update_id}")
+async def delete_update_post(update_id: int, admin: dict = Depends(require_admin)):
+    db = get_db()
+    db.table("app_updates").delete().eq("id", update_id).execute()
+    return {"ok": True, "message": "পোস্ট ডিলিট হয়েছে।"}

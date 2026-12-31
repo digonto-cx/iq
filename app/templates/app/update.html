@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}আপডেট ও ঘোষণা — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Top Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div>
+      <h1 class="text-xl font-extrabold text-ink-900">আপডেট ফিড</h1>
+      <p class="text-xs text-ink-600">অফিসিয়াল ঘোষণা ও নতুন খবর</p>
+    </div>
+    {% if settings.channel_link %}
+    <a href="{{ settings.channel_link }}" target="_blank" class="px-3.5 py-1.5 rounded-pill bg-sage-100 border border-sage-200 text-sage-900 text-xs font-bold flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5 text-[#229ED9]" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+      </svg>
+      <span>চ্যানেল</span>
+    </a>
+    {% endif %}
+  </section>
+
+  <!-- Admin-Only Post Composer (ImgBB Upload + Caption + TG Auto-Post) -->
+  {% if user.role == 'admin' %}
+  <form id="update-post-form" class="glass-card p-4 space-y-3 border border-sage-200 shadow-soft">
+    <div class="flex items-center justify-between">
+      <span class="text-sm font-bold text-ink-900">নতুন আপডেট পোস্ট (Admin)</span>
+      <span class="px-2 py-0.5 rounded-pill bg-sage-100 text-sage-700 text-[10px] font-bold">ImgBB + TG</span>
+    </div>
+
+    <textarea id="up-caption" rows="3" placeholder="ক্যাপশন বা ঘোষণা লিখুন..."
+      class="w-full p-3 rounded-2xl bg-sage-50/80 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm"></textarea>
+
+    <!-- Image Preview -->
+    <div id="up-img-preview-wrap" class="hidden relative rounded-2xl overflow-hidden border border-sage-200">
+      <img id="up-img-preview" src="" alt="Preview" class="w-full max-h-60 object-cover" />
+      <button type="button" id="up-img-clear" class="w-7 h-7 rounded-full bg-black/60 text-white text-xs font-bold absolute top-2 right-2">✕</button>
+    </div>
+
+    <div class="flex items-center justify-between gap-2">
+      <label for="up-image-input" class="cursor-pointer px-3.5 py-2 rounded-xl bg-sage-50 border border-sage-200 text-xs font-bold text-ink-900 hover:bg-sage-100 transition">
+        ছবি যোগ করুন
+      </label>
+      <input id="up-image-input" type="file" accept="image/*" class="hidden" />
+
+      <label class="flex items-center gap-1.5 text-xs font-semibold text-ink-600 cursor-pointer">
+        <input id="up-tg-check" type="checkbox" checked class="accent-sage-700" />
+        <span>TG চ্যানেলে অটো পোস্ট</span>
+      </label>
+    </div>
+
+    <button type="submit" id="up-submit-btn"
+      class="w-full py-3 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white text-sm font-bold shadow-glow active:scale-[0.99] transition">
+      পোস্ট করুন
+    </button>
+  </form>
+  {% endif %}
+
+  <!-- Updates Feed -->
+  <section class="space-y-4 pb-4">
+    {% for u in updates %}
+    <article class="glass-card overflow-hidden border border-sage-200/70">
+      {% if u.image_url %}
+      <img src="{{ u.image_url }}" alt="Update" loading="lazy" class="w-full max-h-80 object-cover bg-sage-50" />
+      {% endif %}
+
+      <div class="p-4 space-y-2">
+        <p class="text-sm text-ink-900 whitespace-pre-line leading-relaxed">{{ u.caption or u.description }}</p>
+
+        <div class="flex items-center justify-between pt-2 border-t border-sage-100">
+          <div class="flex items-center gap-2 text-[11px] text-ink-400">
+            <span class="num font-medium">{{ u.created_at[:10] }} • {{ u.created_at[11:16] }}</span>
+            {% if u.tg_posted %}
+            <span class="px-2 py-0.5 rounded-pill bg-[#229ED9]/10 text-[#229ED9] text-[10px] font-bold">TG Posted</span>
+            {% endif %}
+          </div>
+
+          {% if user.role == 'admin' %}
+          <button type="button" onclick="deleteUpdatePost({{ u.id }})"
+            class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold hover:bg-red-100">
+            ডিলিট
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <div class="glass-card p-8 text-center text-sm text-ink-400">
+      এখনো কোনো আপডেট পোস্ট করা হয়নি।
+    </div>
+    {% endfor %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+{% if user.role == 'admin' %}
+<script>
+  const imgInput = document.getElementById('up-image-input');
+  const previewWrap = document.getElementById('up-img-preview-wrap');
+  const previewImg = document.getElementById('up-img-preview');
+
+  imgInput.addEventListener('change', () => {
+    const file = imgInput.files && imgInput.files[0];
+    if (!file) return;
+    previewImg.src = URL.createObjectURL(file);
+    previewWrap.classList.remove('hidden');
+  });
+
+  document.getElementById('up-img-clear').addEventListener('click', () => {
+    imgInput.value = '';
+    previewImg.src = '';
+    previewWrap.classList.add('hidden');
+  });
+
+  document.getElementById('update-post-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const caption = document.getElementById('up-caption').value.trim();
+    const file = imgInput.files && imgInput.files[0];
+    if (!caption && !file) {
+      return window.iqToast('কমপক্ষে একটি ছবি অথবা ক্যাপশন দিন।', 'error');
+    }
+
+    const btn = document.getElementById('up-submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'পোস্ট হচ্ছে...';
+
+    const fd = new FormData();
+    fd.append('caption', caption);
+    fd.append('post_to_tg', document.getElementById('up-tg-check').checked ? 'true' : 'false');
+    if (file) fd.append('image', file);
+
+    try {
+      const res = await fetch('/api/admin/updates', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'পোস্ট ব্যর্থ হয়েছে');
+      window.iqToast(data.message, 'success');
+      setTimeout(() => location.reload(), 900);
+    } catch (err) {
+      window.iqToast(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = 'পোস্ট করুন';
+    }
+  });
+
+  async function deleteUpdatePost(id) {
+    if (!confirm('এই পোস্টটি ডিলিট করবেন?')) return;
+    const res = await fetch('/api/admin/updates/' + id, { method: 'DELETE' });
+    const data = await res.json();
+    window.iqToast(data.message || data.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 500);
+  }
+</script>
+{% endif %}
+{% endblock %}

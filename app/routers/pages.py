@@ -223,7 +223,7 @@ async def update_page(request: Request):
     if not user:
         return RedirectResponse(url="/login", status_code=302)
     updates = get_db().table("app_updates").select("*").eq("is_published", True).order("created_at", desc=True).execute().data or []
-    return templates.TemplateResponse("app/update.html", {"request": request, "user": user, "updates": updates})
+    return templates.TemplateResponse("app/update.html", {"request": request, "user": user, "settings": _get_settings(get_db()), "updates": updates})
 
 
 @router.get("/admin", response_class=HTMLResponse)
