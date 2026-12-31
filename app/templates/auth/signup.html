@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>একাউন্ট খুলুন — InspireQ</title>
+  <link rel="icon" type="image/svg+xml" href="/static/svg/logo-iq.svg" />
+  <link rel="stylesheet" href="/static/css/output.css" />
+</head>
+<body class="ambient-bg min-h-screen flex items-center justify-center px-4 py-8">
+  <div id="iq-toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2"></div>
+
+  <div class="w-full max-w-md glass-card p-6 sm:p-8 space-y-6">
+    <div class="flex items-center justify-between">
+      <a href="/" class="w-10 h-10 rounded-full bg-sage-50 flex items-center justify-center text-ink-900">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <img src="/static/svg/logo-iq.svg" alt="iQ" class="w-10 h-10" />
+    </div>
+
+    <div>
+      <h1 class="text-scale-xl font-bold text-ink-900">নতুন একাউন্ট খুলুন</h1>
+      <p class="text-scale-base text-ink-600 mt-1">শুধুমাত্র ভেরিফাইড <span class="en font-semibold">@gmail.com</span> ব্যবহার করুন।</p>
+    </div>
+
+    <form id="signup-form" class="space-y-4">
+      <div>
+        <label class="block text-scale-sm font-semibold text-ink-600 mb-1.5">আপনার পুরো নাম</label>
+        <input type="text" id="full_name" required placeholder="যেমন: আরিফুল ইসলাম"
+          class="w-full px-4 py-3.5 rounded-2xl bg-sage-50/70 border border-sage-100 focus:bg-white focus:border-sage-700 outline-none transition" />
+      </div>
+
+      <div>
+        <label class="block text-scale-sm font-semibold text-ink-600 mb-1.5">জিমেইল অ্যাড্রেস (<span class="en">Only @gmail.com</span>)</label>
+        <input type="email" id="email" required placeholder="name@gmail.com"
+          class="en w-full px-4 py-3.5 rounded-2xl bg-sage-50/70 border border-sage-100 focus:bg-white focus:border-sage-700 outline-none transition" />
+      </div>
+
+      <div>
+        <label class="block text-scale-sm font-semibold text-ink-600 mb-1.5">পাসওয়ার্ড</label>
+        <input type="password" id="password" minlength="6" required placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"
+          class="en w-full px-4 py-3.5 rounded-2xl bg-sage-50/70 border border-sage-100 focus:bg-white focus:border-sage-700 outline-none transition" />
+      </div>
+
+      <div>
+        <label class="block text-scale-sm font-semibold text-ink-600 mb-1.5">রেফার কোড (ঐচ্ছিক)</label>
+        <input type="text" id="refer_code" value="{{ ref_code or '' }}" placeholder="থাকলে কোড দিন (যেমন: IQ8X29A)"
+          class="en uppercase w-full px-4 py-3.5 rounded-2xl bg-sage-50/70 border border-sage-100 focus:bg-white focus:border-sage-700 outline-none transition" />
+      </div>
+
+      <button type="submit" id="signup-btn"
+        class="w-full py-4 rounded-pill bg-ink-900 text-white font-semibold shadow-glass hover:bg-sage-900 active:scale-[0.99] transition">
+        একাউন্ট তৈরি করুন
+      </button>
+    </form>
+
+    <p class="text-center text-scale-sm text-ink-600">
+      আগে থেকেই একাউন্ট আছে?
+      <a href="/login" class="font-bold text-sage-700 hover:underline">লগইন করুন</a>
+    </p>
+  </div>
+
+  <script src="/static/js/device.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script>
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('signup-btn');
+      const email = document.getElementById('email').value.trim();
+
+      if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(email)) {
+        return window.iqToast('শুধুমাত্র @gmail.com ইমেইল দিয়ে একাউন্ট খোলা যাবে।', 'error');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'প্রসেসিং হচ্ছে...';
+
+      try {
+        const deviceInfo = await window.IQDevice.collectDevicePayload();
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name: document.getElementById('full_name').value.trim(),
+            email: email,
+            password: document.getElementById('password').value,
+            refer_code: document.getElementById('refer_code').value.trim(),
+            ...deviceInfo
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'সাইনআপ ব্যর্থ হয়েছে');
+
+        window.iqToast(data.message || 'স্বাগতম! একাউন্ট তৈরি হয়েছে।', 'success');
+        setTimeout(() => window.location.href = '/app', 800);
+      } catch (err) {
+        window.iqToast(err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'একাউন্ট তৈরি করুন';
+      }
+    });
+  </script>
+</body>
+</html>
