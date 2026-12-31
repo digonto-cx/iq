@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>500 — সাময়িক সমস্যা | InspireQ</title>
+  <link rel="icon" type="image/svg+xml" href="/static/svg/logo-iq.svg" />
+  <link rel="stylesheet" href="/static/css/output.css" />
+</head>
+<body class="ambient-bg min-h-screen flex items-center justify-center p-5 text-ink-900">
+  <div class="w-full max-w-sm glass-card p-7 text-center space-y-5 relative overflow-hidden border border-white shadow-glass">
+    <svg class="pointer-events-none absolute -bottom-6 -left-6 w-36 h-36 text-red-200/60" viewBox="0 0 140 140" fill="none">
+      <circle cx="50" cy="90" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5"/>
+    </svg>
+
+    <img src="/static/svg/logo-iq.svg" alt="iQ" class="w-11 h-11 rounded-2xl mx-auto shadow-soft relative z-10" />
+
+    <!-- Custom 500 Vector Graphic -->
+    <div class="relative z-10 py-1">
+      <div class="mx-auto w-24 h-24 rounded-full bg-red-50 flex items-center justify-center">
+        <svg class="w-12 h-12 text-red-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+      </div>
+      <p class="num text-6xl font-extrabold text-ink-900 tracking-tight mt-3">500</p>
+      <h1 class="text-lg font-bold text-ink-900 mt-1">সাময়িক কারিগরি সমস্যা</h1>
+      <p class="text-xs text-ink-600 leading-relaxed mt-1">
+        সার্ভারে একটি অপ্রত্যাশিত সমস্যা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-2.5 pt-1 relative z-10">
+      <button type="button" onclick="location.reload()" class="w-full py-3.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white font-bold shadow-glow active:scale-[0.99] transition text-sm">
+        আবার চেষ্টা করুন
+      </button>
+      <a href="/app" class="w-full py-3 rounded-pill bg-sage-50 border border-sage-200 text-sage-900 font-semibold text-sm hover:bg-sage-100 transition">
+        হোমে ফিরে যান
+      </a>
+    </div>
+  </div>
+</body>
+</html>

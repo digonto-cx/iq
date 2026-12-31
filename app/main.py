@@ -1,3 +1,5 @@
+import logging
+import traceback
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -8,6 +10,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
 from app.routers import pages, auth, mining, refer, tasks_earn, admin, upload
+
+logger = logging.getLogger("inspireq")
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -33,17 +37,29 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
 
-# 3. Exception Handlers (API vs HTML Page অনুযায়ী রেসপন্স)
+# 3. Custom HTTP Error Handlers (401, 404, 500)
 @app.exception_handler(StarletteHTTPException)
 async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
     if request.url.path.startswith("/api/"):
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
     if exc.status_code == 401:
         return RedirectResponse(url="/login", status_code=302)
+    if exc.status_code == 404:
+        return templates.TemplateResponse("errors/404.html", {"request": request}, status_code=404)
+    if exc.status_code >= 500:
+        return templates.TemplateResponse("errors/500.html", {"request": request}, status_code=exc.status_code)
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
-# 4. Health Check (VPS Nginx / Uptime monitoring)
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    logger.error("Unhandled server error on %s:\n%s", request.url.path, traceback.format_exc())
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(status_code=500, content={"detail": "সার্ভারে সাময়িক সমস্যা হয়েছে। আবার চেষ্টা করুন।"})
+    return templates.TemplateResponse("errors/500.html", {"request": request}, status_code=500)
+
+
+# 4. Health Check
 @app.get("/health")
 async def health_check():
     return {

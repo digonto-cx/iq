@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — পেজ পাওয়া যায়নি | InspireQ</title>
+  <link rel="icon" type="image/svg+xml" href="/static/svg/logo-iq.svg" />
+  <link rel="stylesheet" href="/static/css/output.css" />
+</head>
+<body class="ambient-bg min-h-screen flex items-center justify-center p-5 text-ink-900">
+  <div class="w-full max-w-sm glass-card p-7 text-center space-y-5 relative overflow-hidden border border-white shadow-glass">
+    <svg class="pointer-events-none absolute -top-6 -right-6 w-36 h-36 text-sage-200" viewBox="0 0 140 140" fill="none">
+      <circle cx="90" cy="50" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5"/>
+    </svg>
+
+    <img src="/static/svg/logo-iq.svg" alt="iQ" class="w-11 h-11 rounded-2xl mx-auto shadow-soft relative z-10" />
+
+    <!-- Custom 404 Vector Graphic -->
+    <div class="relative z-10 py-1">
+      <div class="mx-auto w-24 h-24 rounded-full bg-sage-100/90 flex items-center justify-center">
+        <svg class="w-12 h-12 text-sage-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/>
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5M9 11h4"/>
+        </svg>
+      </div>
+      <p class="num text-6xl font-extrabold text-ink-900 tracking-tight mt-3">404</p>
+      <h1 class="text-lg font-bold text-ink-900 mt-1">পেজটি পাওয়া যায়নি</h1>
+      <p class="text-xs text-ink-600 leading-relaxed mt-1">
+        আপনি যে লিংকটি খুঁজছেন সেটি সরিয়ে ফেলা হয়েছে অথবা ভুল ঠিকানা দিয়েছেন।
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-2.5 pt-1 relative z-10">
+      <a href="/app" class="w-full py-3.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white font-bold shadow-glow active:scale-[0.99] transition text-sm">
+        হোমে ফিরে যান
+      </a>
+      <button type="button" onclick="history.back()" class="w-full py-3 rounded-pill bg-sage-50 border border-sage-200 text-sage-900 font-semibold text-sm hover:bg-sage-100 transition">
+        ← আগের পেজে যান
+      </button>
+    </div>
+  </div>
+</body>
+</html>
