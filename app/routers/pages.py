@@ -160,9 +160,18 @@ async def refer_page(request: Request):
         .select("*")
         .eq("referrer_id", user["id"])
         .order("created_at", desc=True)
-        .limit(20)
+        .limit(30)
         .execute().data or []
     )
+    ref_ids = list({l["referred_user_id"] for l in logs if l.get("referred_user_id")})
+    members_map = {}
+    if ref_ids:
+        m_res = db.table("users").select("id, full_name, avatar_url").in_("id", ref_ids).execute()
+        members_map = {m["id"]: m for m in (m_res.data or [])}
+    for l in logs:
+        m = members_map.get(l.get("referred_user_id")) or {}
+        l["member_name"] = m.get("full_name") or "Member"
+        l["member_avatar"] = m.get("avatar_url") or ""
 
     return templates.TemplateResponse("app/refer.html", {
         "request": request,

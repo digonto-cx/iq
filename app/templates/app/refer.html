@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}রেফার নেটওয়ার্ক ও বোনাস — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Top Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div>
+      <h1 class="text-xl font-extrabold text-ink-900">রেফার নেটওয়ার্ক</h1>
+      <p class="text-xs text-ink-600 mt-0.5">
+        প্রতি সফল রেফার <strong class="num text-sage-700">{{ settings.referrer_bonus|int }}৳</strong> • বন্ধু পাবে <strong class="num text-sage-700">{{ settings.refer_join_bonus|int }}৳</strong>
+      </p>
+    </div>
+    <div class="px-3.5 py-1.5 rounded-pill bg-sage-100 border border-sage-200 text-sage-900 text-xs font-extrabold">
+      মোট: <span class="num text-sage-700">{{ user.valid_refer_count }}</span>
+    </div>
+  </section>
+
+  <!-- Network Hub-and-Spoke SVG Graph with Real Member DPs -->
+  {% set net_nodes = logs[:6] %}
+  {% set coords = [
+    (50, 17),
+    (83, 33),
+    (83, 67),
+    (50, 83),
+    (17, 67),
+    (17, 33)
+  ] %}
+  <section class="rounded-[28px] p-4 bg-gradient-to-br from-white via-[#F1FAF6] to-[#DCF0E7] border border-sage-200/90 shadow-soft relative overflow-hidden">
+    <div class="flex items-center justify-between px-1 mb-1 relative z-10">
+      <span class="text-xs font-bold text-sage-900 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-brand-green animate-pulse"></span>
+        <span>আমার রেফার ট্রি</span>
+      </span>
+      <span class="num text-[11px] font-bold text-ink-400">সর্বশেষ {{ net_nodes|length }} / 6</span>
+    </div>
+
+    <div class="relative w-full aspect-[4/3] max-h-64 mx-auto">
+      <!-- Connecting SVG Network Lines & Orbit Rings -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <!-- Concentric Orbit Rings -->
+        <circle cx="50" cy="50" r="34" fill="none" stroke="#9CCAC0" stroke-width="0.6" stroke-dasharray="2 2" opacity="0.8"/>
+        <circle cx="50" cy="50" r="20" fill="none" stroke="#10B981" stroke-width="0.5" opacity="0.35"/>
+
+        <!-- Lines from Center Hub to All 6 Orbit Slots -->
+        {% for x, y in coords %}
+        {% set has_member = loop.index0 < net_nodes|length %}
+        <line x1="50" y1="50" x2="{{ x }}" y2="{{ y }}"
+          stroke="{{ '#128564' if has_member else '#C5D8D8' }}"
+          stroke-width="{{ '0.9' if has_member else '0.55' }}"
+          stroke-dasharray="{{ '2.2 1.8' if has_member else '1.5 2' }}"
+          class="{{ 'animate-circuit' if has_member else '' }}"/>
+        {% endfor %}
+      </svg>
+
+      <!-- Center Hub: Current User DP -->
+      <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
+        <div class="relative">
+          <span class="absolute -inset-1.5 rounded-full bg-brand-green/25 animate-ping"></span>
+          <div class="relative w-14 h-14 rounded-full ring-4 ring-white shadow-glass overflow-hidden bg-sage-700 text-white flex items-center justify-center font-english font-extrabold text-xl">
+            {% if user.avatar_url %}
+            <img src="{{ user.avatar_url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover" />
+            {% else %}
+            {{ user.full_name[0]|upper }}
+            {% endif %}
+          </div>
+        </div>
+        <span class="mt-1 px-2 py-0.5 rounded-pill bg-ink-900 text-white text-[9px] font-bold shadow-sm">আপনি</span>
+      </div>
+
+      <!-- 6 Surrounding Member DP Nodes -->
+      {% for x, y in coords %}
+      {% set i = loop.index0 %}
+      <div class="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center" style="left: {{ x }}%; top: {{ y }}%;">
+        {% if i < net_nodes|length %}
+          {% set m = net_nodes[i] %}
+          <div class="relative">
+            <div class="w-11 h-11 rounded-full ring-2 ring-white shadow-soft overflow-hidden {{ 'bg-sage-700' if m.is_valid else 'bg-red-400' }} text-white flex items-center justify-center font-english font-bold text-sm">
+              {% if m.member_avatar %}
+              <img src="{{ m.member_avatar }}" alt="{{ m.member_name }}" class="w-full h-full object-cover" />
+              {% else %}
+              {{ m.member_name[0]|upper }}
+              {% endif %}
+            </div>
+            <span class="w-4 h-4 rounded-full border-2 border-white {{ 'bg-brand-green' if m.is_valid else 'bg-red-500' }} text-white text-[8px] font-bold flex items-center justify-center absolute -bottom-0.5 -right-0.5">
+              {{ '✓' if m.is_valid else '!' }}
+            </span>
+          </div>
+          <span class="mt-0.5 px-1.5 py-0.2 rounded-pill bg-white/90 text-ink-900 text-[9px] font-bold max-w-[68px] truncate shadow-sm">
+            {{ m.member_name.split(' ')[0] }}
+          </span>
+        {% else %}
+          <!-- Empty Dashed Invite Slot -->
+          <button type="button" onclick="shareReferLink()" aria-label="Invite"
+            class="w-10 h-10 rounded-full border-2 border-dashed border-sage-300 bg-white/75 text-sage-500 font-bold text-base flex items-center justify-center hover:border-sage-700 hover:text-sage-700 active:scale-90 transition">
+            +
+          </button>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Invite Code + Copy & Share Card -->
+  <section class="glass-card p-4 space-y-3 border border-sage-200/80">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-[11px] text-ink-400 font-medium">আপনার রেফার কোড</p>
+        <p id="refer-code-val" class="en text-xl font-extrabold text-sage-700 tracking-wider">{{ user.refer_code }}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="copyReferCode()" class="px-3.5 py-2 rounded-xl bg-sage-100 text-sage-900 text-xs font-bold active:scale-95 transition">
+          কোড কপি
+        </button>
+        <button type="button" onclick="shareReferLink()" class="px-3.5 py-2 rounded-xl bg-ink-900 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+          শেয়ার ↗
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 bg-sage-50 p-2 rounded-2xl border border-sage-200/70">
+      <input id="refer-link-input" readonly value="{{ request.base_url }}signup?ref={{ user.refer_code }}"
+        class="en w-full bg-transparent text-xs px-2 outline-none text-ink-600" />
+      <button type="button" onclick="copyReferLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-sage-700 text-white text-xs font-bold active:scale-95 transition">
+        লিংক কপি
+      </button>
+    </div>
+  </section>
+
+  <!-- 50 & 100 Refer Milestones -->
+  <section class="space-y-2.5">
+    <h2 class="text-base font-bold text-ink-900 px-1">মাইলস্টোন বোনাস</h2>
+
+    {% for target, bonus in [(50, settings.milestone_50_bonus|int), (100, settings.milestone_100_bonus|int)] %}
+    {% set claim = claims_map.get(target) %}
+    {% set progress = [((user.valid_refer_count / target) * 100)|int, 100]|min %}
+    <div class="glass-card p-4 space-y-2.5 border border-sage-200/70">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-bold text-ink-900"><span class="num">{{ target }}</span>টি সফল রেফার</p>
+          <p class="text-xs text-sage-700 font-bold">এক্সট্রা বোনাস: <span class="num">{{ bonus }}৳</span></p>
+        </div>
+
+        {% if claim %}
+          <span class="px-3 py-1 rounded-pill text-[11px] font-bold
+            {{ 'bg-emerald-100 text-emerald-800' if claim.status == 'approved' else ('bg-red-100 text-red-700' if claim.status == 'rejected' else 'bg-amber-100 text-amber-800') }}">
+            {{ 'অ্যাপ্রুভড' if claim.status == 'approved' else ('রিজেক্টেড' if claim.status == 'rejected' else 'রিভিউ পেন্ডিং') }}
+          </span>
+        {% elif user.valid_refer_count >= target %}
+          <button type="button" onclick="claimMilestone({{ target }})" class="px-4 py-2 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white text-xs font-bold shadow-glow active:scale-95 transition">
+            ক্লেইম করুন
+          </button>
+        {% else %}
+          <span class="num text-xs font-extrabold text-ink-400">{{ user.valid_refer_count }} / {{ target }}</span>
+        {% endif %}
+      </div>
+
+      <div class="w-full h-2 rounded-full bg-sage-100 overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-sage-700 to-brand-green rounded-full transition-all" style="width: {{ progress }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- Referred Members List (with Real DP) -->
+  <section class="space-y-2.5 pb-4">
+    <h2 class="text-base font-bold text-ink-900 px-1">রেফার মেম্বার তালিকা</h2>
+    {% if logs %}
+      <div class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/70">
+        {% for log in logs %}
+        <div class="p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 {{ 'bg-sage-700' if log.is_valid else 'bg-red-400' }} text-white font-english font-bold flex items-center justify-center">
+              {% if log.member_avatar %}
+              <img src="{{ log.member_avatar }}" alt="{{ log.member_name }}" class="w-full h-full object-cover" />
+              {% else %}
+              {{ log.member_name[0]|upper }}
+              {% endif %}
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-ink-900 truncate">{{ log.member_name }}</p>
+              <p class="text-[11px] {{ 'text-sage-700 font-semibold' if log.is_valid else 'text-red-500 font-semibold' }}">
+                {{ 'সফল রেফার' if log.is_valid else 'একই ডিভাইস — বোনাস বাতিল' }}
+              </p>
+            </div>
+          </div>
+          <span class="num shrink-0 text-sm font-extrabold {{ 'text-brand-green' if log.is_valid else 'text-ink-400' }}">
+            +{{ log.referrer_reward|int }}৳
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="glass-card p-6 text-center text-xs text-ink-400">
+        এখনো কোনো রেফার নেই। লিংক শেয়ার করে প্রথম বন্ধু যুক্ত করুন!
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function copyText(val, msg) {
+    try {
+      await navigator.clipboard.writeText(val);
+    } catch {
+      const t = document.createElement('textarea');
+      t.value = val;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    window.iqToast(msg, 'success');
+  }
+
+  function copyReferLink() {
+    copyText(document.getElementById('refer-link-input').value, 'রেফার লিংক কপি হয়েছে!');
+  }
+
+  function copyReferCode() {
+    copyText(document.getElementById('refer-code-val').textContent.trim(), 'রেফার কোড কপি হয়েছে!');
+  }
+
+  async function shareReferLink() {
+    const url = document.getElementById('refer-link-input').value;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'InspireQ — ফ্রি মাইনিং ও আয়',
+          text: 'আমার রেফার লিংক দিয়ে জয়েন করে তাৎক্ষণিক বোনাস নিন!',
+          url: url
+        });
+        return;
+      } catch {}
+    }
+    copyReferLink();
+  }
+
+  async function claimMilestone(target) {
+    try {
+      const res = await fetch(`/api/refer/milestone/${target}`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'ব্যর্থ হয়েছে');
+      window.iqToast(data.message, 'success');
+      setTimeout(() => location.reload(), 900);
+    } catch (err) {
+      window.iqToast(err.message, 'error');
+    }
+  }
+</script>
+{% endblock %}
