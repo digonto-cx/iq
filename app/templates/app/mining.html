@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}মাইনিং স্টেশন — InspireQ{% endblock %}
+
+{% block content %}
+  <section class="flex items-center justify-between pt-1">
+    <div>
+      <h1 class="text-scale-xl font-bold text-ink-900">মাইনিং স্টেশন</h1>
+      <p class="text-scale-sm text-ink-600">প্রসেসর অনুযায়ী <span class="num">6</span>টি স্পিড প্যাকেজ</p>
+    </div>
+    <span class="px-3.5 py-1.5 rounded-pill bg-sage-100 text-sage-900 text-scale-sm font-bold num">
+      {{ "%.2f"|format(user.balance) }} ৳
+    </span>
+  </section>
+
+  <!-- About Mining CTA -->
+  <a href="/mining_about" class="glass-card p-4 flex items-center justify-between border-l-4 border-l-sage-700">
+    <div>
+      <p class="text-scale-base font-bold text-ink-900">আমরা কেন মাইনিং এ টাকা দেই?</p>
+      <p class="text-scale-sm text-ink-600">আর সেটা কিভাবে? আপনার টাকা কোথায় যায় — জানুন</p>
+    </div>
+    <div class="w-9 h-9 rounded-full bg-sage-100 flex items-center justify-center shrink-0 text-sage-700">
+      <svg class="w-4 h-4"><use href="/static/svg/icons.svg#icon-arrow-up-right"></use></svg>
+    </div>
+  </a>
+
+  <!-- 6 Mining Packages -->
+  <section class="space-y-4 pb-4">
+    {% for pkg in packages %}
+    {% set active_plan = active_by_pkg.get(pkg.id) %}
+    <div class="glass-card p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl {{ 'bg-sage-700 text-white' if active_plan else 'bg-sage-100 text-sage-700' }} flex items-center justify-center">
+            <svg class="w-6 h-6"><use href="/static/svg/icons.svg#icon-mining"></use></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="en text-scale-lg font-bold text-ink-900">{{ pkg.name }}</h2>
+              {% if pkg.badge_text %}
+              <span class="px-2.5 py-0.5 rounded-pill bg-sage-100 text-sage-900 text-scale-sm font-semibold">{{ pkg.badge_text }}</span>
+              {% endif %}
+            </div>
+            <p class="en text-scale-sm text-ink-600">{{ pkg.processor_type }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center bg-sage-50 rounded-2xl p-3">
+        <div>
+          <p class="text-scale-sm text-ink-400">প্রতি ক্লেইম</p>
+          <p class="num font-bold text-ink-900">{{ pkg.claim_amount|int }}৳</p>
+        </div>
+        <div>
+          <p class="text-scale-sm text-ink-400">সময়</p>
+          <p class="num font-bold text-ink-900">{{ pkg.claim_interval_hours }}h</p>
+        </div>
+        <div>
+          <p class="text-scale-sm text-ink-400">মূল্য</p>
+          <p class="num font-bold text-sage-700">{{ 'FREE' if pkg.is_free else (pkg.price|int ~ '৳') }}</p>
+        </div>
+      </div>
+
+      {% if active_plan %}
+      <div class="flex items-center justify-between pt-1">
+        <p class="text-scale-sm text-ink-600">টাইমার:
+          <span class="num font-bold text-ink-900" data-countdown="{{ active_plan.next_claim_at }}" data-claim-btn="claim-btn-{{ active_plan.id }}">--:--:--</span>
+        </p>
+        <button id="claim-btn-{{ active_plan.id }}" data-claim-plan="{{ active_plan.id }}"
+          class="px-5 py-2.5 rounded-pill bg-sage-700 text-white text-scale-sm font-bold shadow-soft active:scale-95 transition">
+          ক্লেইম করুন
+        </button>
+      </div>
+      {% else %}
+      <button onclick="openMiningCheckout({{ pkg.id }}, '{{ pkg.name }}', {{ pkg.price|int }})"
+        class="w-full py-3.5 rounded-pill bg-ink-900 text-white font-semibold text-scale-base hover:bg-sage-900 active:scale-[0.99] transition">
+        প্যাকেজ কিনুন — <span class="num">{{ pkg.price|int }}৳</span>
+      </button>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- Checkout Modal -->
+  <div id="iq-checkout-modal" class="fixed inset-0 bg-ink-900/40 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface rounded-card p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="checkout-pkg-name" class="en text-scale-lg font-bold text-ink-900">Package</h3>
+          <p class="text-scale-sm text-ink-600">মোট পেমেন্ট: <span id="checkout-pkg-price" class="num font-bold text-sage-700">0৳</span></p>
+        </div>
+        <button onclick="closeMiningCheckout()" class="w-9 h-9 rounded-full bg-sage-50 flex items-center justify-center text-ink-600">✕</button>
+      </div>
+
+      <form id="checkout-form" class="space-y-3.5">
+        <input type="hidden" id="checkout-pkg-id" />
+
+        <div>
+          <label class="block text-scale-sm font-semibold text-ink-600 mb-1">পেমেন্ট মাধ্যম নির্বাচন করুন</label>
+          <select id="checkout-method-select" class="w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 outline-none">
+            {% for pm in payment_methods %}
+            <option value="{{ pm.id }}" data-number="{{ pm.account_number }}" data-type="{{ pm.account_type }}" data-notice="{{ pm.notice or '' }}">
+              {{ pm.method_name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-sage-100/80 space-y-1.5">
+          <p id="checkout-method-number" class="en text-scale-base font-bold text-ink-900"></p>
+          <div id="checkout-method-notice-box" class="hidden pt-1 border-t border-sage-200">
+            <p id="checkout-method-notice" class="text-scale-sm text-sage-900"></p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-scale-sm font-semibold text-ink-600 mb-1">আপনার সেন্ডার নম্বর</label>
+          <input type="text" id="checkout-sender" required placeholder="01XXXXXXXXX"
+            class="num w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-scale-sm font-semibold text-ink-600 mb-1 en">Transaction ID (TrxID)</label>
+          <input type="text" id="checkout-trx" required placeholder="যেমন: BKA8X2910Z"
+            class="en uppercase w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 outline-none" />
+        </div>
+
+        <button type="submit" id="checkout-submit-btn"
+          class="w-full py-3.5 rounded-pill bg-sage-700 text-white font-bold shadow-glass hover:bg-sage-900 transition">
+          অর্ডার সাবমিট করুন
+        </button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/mining.js"></script>
+<script>
+  document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('checkout-submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'সাবমিট হচ্ছে...';
+
+    try {
+      const res = await fetch('/api/mining/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          package_id: Number(document.getElementById('checkout-pkg-id').value),
+          payment_method_id: document.getElementById('checkout-method-select').value,
+          sender_number: document.getElementById('checkout-sender').value.trim(),
+          trx_id: document.getElementById('checkout-trx').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'সাবমিট করা যায়নি');
+
+      window.iqToast(data.message, 'success');
+      window.closeMiningCheckout();
+      e.target.reset();
+    } catch (err) {
+      window.iqToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'অর্ডার সাবমিট করুন';
+    }
+  });
+</script>
+{% endblock %}
