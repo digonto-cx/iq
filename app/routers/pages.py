@@ -250,3 +250,12 @@ async def admin_panel_page(request: Request):
         "pending_milestones": pending_milestones,
         "imgbb_keys": imgbb_keys
     })
+
+
+@router.get("/income", response_class=HTMLResponse)
+async def income_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    cfg = _get_settings(get_db())
+    return templates.TemplateResponse("app/income.html", {"request": request, "user": user, "settings": cfg})

@@ -158,7 +158,7 @@
         </a>
 
         <!-- 3. আয় করুন (Center Circular Button Seated Inside Arch) -->
-        <a href="/mining" class="relative h-full flex flex-col items-center justify-end pb-2.5 group active:scale-90 transition-transform duration-200">
+        <a href="/income" class="relative h-full flex flex-col items-center justify-end pb-2.5 group active:scale-90 transition-transform duration-200">
           <div class="relative -mt-4 mb-1 flex items-center justify-center">
             <span class="absolute w-12 h-12 rounded-full bg-brand-green/30 blur-md animate-pulse"></span>
             <div class="relative w-12 h-12 rounded-full bg-gradient-to-tr from-sage-700 to-brand-green text-white shadow-glow flex items-center justify-center animate-float-soft">
@@ -167,8 +167,8 @@
               </svg>
             </div>
           </div>
-          <span class="text-[11px] leading-none font-bold {{ 'text-sage-900' if path == '/mining' else 'text-ink-600' }}">আয় করুন</span>
-          {% if path == '/mining' %}
+          <span class="text-[11px] leading-none font-bold {{ 'text-sage-900' if path in ('/income', '/mining') else 'text-ink-600' }}">আয় করুন</span>
+          {% if path in ('/income', '/mining') %}
           <span class="absolute bottom-0 w-7 h-1 rounded-t-full bg-[#22c55e] shadow-[0_-2px_12px_rgba(34,197,94,0.9)]"></span>
           {% endif %}
         </a>
