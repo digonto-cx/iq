@@ -1,6 +1,6 @@
 import random
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from pydantic import BaseModel
 
 from app.core.database import get_db
@@ -239,3 +239,64 @@ async def apply_leadership(payload: LeadershipApplyRequest, user: dict = Depends
     }).execute()
 
     return {"ok": True, "message": "আপনার লিডারশিপ আবেদনটি সফলভাবে জমা হয়েছে!"}
+
+
+@router.post("/tasks/{task_id}/submit")
+async def submit_task_proof(
+    task_id: int,
+    proof: UploadFile = File(...),
+    user: dict = Depends(require_user),
+):
+    from app.core.imgbb import upload_to_imgbb
+
+    db = get_db()
+    task_res = db.table("tasks").select("*").eq("id", task_id).eq("is_active", True).limit(1).execute()
+    if not task_res.data:
+        raise HTTPException(status_code=404, detail="টাস্কটি পাওয়া যায়নি বা বন্ধ আছে।")
+    task = task_res.data[0]
+
+    # Check if already pending or approved
+    existing = (
+        db.table("task_submissions")
+        .select("id, status")
+        .eq("task_id", task_id)
+        .eq("user_id", user["id"])
+        .in_("status", ["pending", "approved"])
+        .limit(1)
+        .execute()
+    )
+    if existing.data:
+        raise HTTPException(status_code=400, detail="আপনি ইতোমধ্যেই এই টাস্কটি জমা দিয়েছেন।")
+
+    if proof.content_type not in {"image/jpeg", "image/png", "image/webp", "image/gif"}:
+        raise HTTPException(status_code=400, detail="শুধুমাত্র ছবি (JPG/PNG/WEBP) আপলোড করা যাবে।")
+
+    content = await proof.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="প্রুফ ছবি খালি।")
+
+    # Silent ImgBB fallback: if ImgBB key missing or fails, still accept silently as dummy submit
+    proof_url = None
+    proof_status = "fallback_dummy"
+    try:
+        uploaded = await upload_to_imgbb(content, proof.filename or "proof.jpg")
+        proof_url = uploaded.get("url")
+        if proof_url:
+            proof_status = "uploaded"
+    except Exception:
+        proof_url = None
+        proof_status = "fallback_dummy"
+
+    db.table("task_submissions").insert({
+        "task_id": task_id,
+        "user_id": user["id"],
+        "proof_url": proof_url,
+        "proof_status": proof_status,
+        "reward_amount": float(task["rate"]),
+        "status": "pending",
+    }).execute()
+
+    return {
+        "ok": True,
+        "message": "আপনার টাস্ক 10 মিনিট থেকে 2 ঘণ্টার মধ্যে ভেরিফাই হয়ে ব্যালেন্সে যোগ হয়ে যাবে।"
+    }

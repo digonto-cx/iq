@@ -326,3 +326,94 @@ async def review_leadership(app_id: str, action: str, admin: dict = Depends(requ
     status_val = "approved" if action == "approve" else "rejected"
     get_db().table("leadership_applications").update({"status": status_val}).eq("id", app_id).execute()
     return {"ok": True, "message": f"লিডারশিপ আবেদন {status_val} হয়েছে।"}
+
+
+class TaskPayload(BaseModel):
+    title: str
+    category: str
+    description: str
+    rate: float
+    task_link: str
+
+
+@router.post("/tasks")
+async def create_task(payload: TaskPayload, admin: dict = Depends(require_admin)):
+    if payload.category not in ("website", "yt", "fb", "tg", "ig", "tiktok"):
+        raise HTTPException(status_code=400, detail="সঠিক Category নির্বাচন করুন।")
+    if payload.rate <= 0:
+        raise HTTPException(status_code=400, detail="সঠিক Rate দিন।")
+    get_db().table("tasks").insert({
+        "title": payload.title.strip(),
+        "category": payload.category,
+        "description": payload.description.strip(),
+        "rate": float(payload.rate),
+        "task_link": payload.task_link.strip(),
+        "is_active": True
+    }).execute()
+    return {"ok": True, "message": "নতুন টাস্ক যুক্ত হয়েছে!"}
+
+
+@router.put("/tasks/{task_id}")
+async def update_task(task_id: int, payload: TaskPayload, admin: dict = Depends(require_admin)):
+    if payload.category not in ("website", "yt", "fb", "tg", "ig", "tiktok"):
+        raise HTTPException(status_code=400, detail="সঠিক Category নির্বাচন করুন।")
+    get_db().table("tasks").update({
+        "title": payload.title.strip(),
+        "category": payload.category,
+        "description": payload.description.strip(),
+        "rate": float(payload.rate),
+        "task_link": payload.task_link.strip(),
+    }).eq("id", task_id).execute()
+    return {"ok": True, "message": "টাস্ক আপডেট হয়েছে!"}
+
+
+@router.post("/tasks/{task_id}/toggle")
+async def toggle_task(task_id: int, admin: dict = Depends(require_admin)):
+    db = get_db()
+    r = db.table("tasks").select("is_active").eq("id", task_id).limit(1).execute()
+    if not r.data:
+        raise HTTPException(status_code=404, detail="টাস্ক পাওয়া যায়নি")
+    ns = not r.data[0]["is_active"]
+    db.table("tasks").update({"is_active": ns}).eq("id", task_id).execute()
+    return {"ok": True, "message": "টাস্ক স্ট্যাটাস আপডেট হয়েছে।"}
+
+
+@router.delete("/tasks/{task_id}")
+async def delete_task(task_id: int, admin: dict = Depends(require_admin)):
+    get_db().table("tasks").delete().eq("id", task_id).execute()
+    return {"ok": True, "message": "টাস্ক ডিলিট হয়েছে।"}
+
+
+@router.post("/task-submissions/{sub_id}/{action}")
+async def review_task_submission(sub_id: str, action: str, admin: dict = Depends(require_admin)):
+    if action not in ("approve", "reject"):
+        raise HTTPException(status_code=400, detail="Invalid action")
+    db = get_db()
+    s_res = db.table("task_submissions").select("*, tasks(title)").eq("id", sub_id).eq("status", "pending").limit(1).execute()
+    if not s_res.data:
+        raise HTTPException(status_code=404, detail="পেন্ডিং সাবমিশন পাওয়া যায়নি।")
+    sub = s_res.data[0]
+    now = datetime.now(timezone.utc).isoformat()
+
+    if action == "approve":
+        u_res = db.table("users").select("balance, total_earned").eq("id", sub["user_id"]).limit(1).execute()
+        if u_res.data:
+            u = u_res.data[0]
+            amt = float(sub["reward_amount"])
+            db.table("users").update({
+                "balance": float(u["balance"]) + amt,
+                "total_earned": float(u["total_earned"]) + amt
+            }).eq("id", sub["user_id"]).execute()
+            t_title = (sub.get("tasks") or {}).get("title") or "Task"
+            db.table("transactions").insert({
+                "user_id": sub["user_id"],
+                "tx_type": "task",
+                "amount": amt,
+                "direction": "credit",
+                "description": f"টাস্ক সম্পন্ন: {t_title}",
+                "status": "completed"
+            }).execute()
+        db.table("task_submissions").update({"status": "approved", "reviewed_at": now}).eq("id", sub_id).execute()
+    else:
+        db.table("task_submissions").update({"status": "rejected", "reviewed_at": now}).eq("id", sub_id).execute()
+    return {"ok": True, "message": f"সাবমিশন {action} হয়েছে।"}

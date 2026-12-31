@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}টাস্ক — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div>
+      <h1 class="text-xl font-extrabold text-ink-900">ডেইলি টাস্ক</h1>
+      <p class="text-xs text-ink-600">সহজ কাজ সম্পন্ন করে ব্যালেন্স বাড়ান</p>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-sage-100 border border-sage-200 text-sage-900 text-xs font-extrabold">
+      {{ tasks|length }} টি কাজ
+    </span>
+  </section>
+
+  <!-- Post-Submit Verification Banner -->
+  {% if submitted %}
+  <div class="rounded-2xl p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs leading-relaxed flex items-start gap-2.5 shadow-sm">
+    <span class="w-6 h-6 rounded-full bg-brand-green text-white font-bold flex items-center justify-center shrink-0">✓</span>
+    <div>
+      <p class="font-extrabold text-sm">টাস্ক সফলভাবে জমা হয়েছে!</p>
+      <p class="mt-0.5">আপনার টাস্ক <strong class="num">10</strong> মিনিট থেকে <strong class="num">2</strong> ঘণ্টার মধ্যে ভেরিফাই হয়ে ব্যালেন্সে যোগ হয়ে যাবে।</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Task List (Pending & Approved tasks are hidden automatically) -->
+  {% set cat_meta = {
+    'website': ('Website', 'bg-emerald-600'),
+    'yt':      ('YouTube', 'bg-red-600'),
+    'fb':      ('Facebook','bg-blue-600'),
+    'tg':      ('Telegram','bg-[#229ED9]'),
+    'ig':      ('Instagram','bg-pink-600'),
+    'tiktok':  ('TikTok',  'bg-ink-900')
+  } %}
+
+  <section class="space-y-2.5 pb-4">
+    {% if tasks %}
+      {% for t in tasks %}
+      {% set cat_lbl, cat_bg = cat_meta.get(t.category, (t.category|upper, 'bg-sage-700')) %}
+      <a href="/task/{{ t.id }}" class="glass-card p-4 flex items-center justify-between gap-3 border border-sage-200/70 hover:border-sage-300 active:scale-[0.99] transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-[14px] {{ cat_bg }} text-white font-english font-extrabold text-[11px] flex items-center justify-center shrink-0 shadow-soft uppercase">
+            {{ cat_lbl[:2] }}
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm font-bold text-ink-900 truncate">{{ t.title }}</h2>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span class="en px-2 py-0.5 rounded-pill bg-sage-100 text-sage-900 text-[10px] font-bold">{{ cat_lbl }}</span>
+              <span class="text-[11px] text-ink-400">বিস্তারিত দেখুন ›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="shrink-0 text-right">
+          <span class="num block text-base font-extrabold text-brand-green">+{{ t.rate|int }}৳</span>
+          <span class="text-[10px] font-bold text-sage-700">শুরু করুন</span>
+        </div>
+      </a>
+      {% endfor %}
+    {% else %}
+      <div class="glass-card p-8 text-center space-y-2">
+        <p class="text-sm font-bold text-ink-900">এই মুহূর্তে কোনো নতুন টাস্ক নেই</p>
+        <p class="text-xs text-ink-400">নতুন টাস্ক যুক্ত হলে এখানে দেখা যাবে।</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -194,11 +194,85 @@ async def refer_page(request: Request):
 
 
 @router.get("/tasks", response_class=HTMLResponse)
-async def tasks_page(request: Request):
+async def tasks_page(request: Request, submitted: int = 0):
     user = await get_current_user_optional(request)
     if not user:
         return RedirectResponse(url="/login", status_code=302)
-    return templates.TemplateResponse("app/tasks.html", {"request": request, "user": user})
+    db = get_db()
+    all_tasks = db.table("tasks").select("*").eq("is_active", True).order("created_at", desc=True).execute().data or []
+    done_res = (
+        db.table("task_submissions")
+        .select("task_id")
+        .eq("user_id", user["id"])
+        .in_("status", ["pending", "approved"])
+        .execute().data or []
+    )
+    hidden_ids = {r["task_id"] for r in done_res}
+    available_tasks = [t for t in all_tasks if t["id"] not in hidden_ids]
+    return templates.TemplateResponse("app/tasks.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "tasks": available_tasks,
+        "submitted": bool(submitted),
+    })
+
+
+@router.get("/task/{task_id}", response_class=HTMLResponse)
+async def task_detail_page(request: Request, task_id: int):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    db = get_db()
+    t_res = db.table("tasks").select("*").eq("id", task_id).eq("is_active", True).limit(1).execute()
+    if not t_res.data:
+        return RedirectResponse(url="/tasks", status_code=302)
+    done = (
+        db.table("task_submissions")
+        .select("id")
+        .eq("task_id", task_id)
+        .eq("user_id", user["id"])
+        .in_("status", ["pending", "approved"])
+        .limit(1)
+        .execute()
+    )
+    if done.data:
+        return RedirectResponse(url="/tasks", status_code=302)
+    return templates.TemplateResponse("app/task_detail.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "task": t_res.data[0],
+    })
+
+
+@router.get("/admin/task", response_class=HTMLResponse)
+async def admin_task_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+    db = get_db()
+    tasks = db.table("tasks").select("*").order("created_at", desc=True).execute().data or []
+    cat_suggestions = {}
+    for t in tasks:
+        cat = t.get("category")
+        if cat and cat not in cat_suggestions:
+            cat_suggestions[cat] = {"title": t.get("title", ""), "description": t.get("description", "")}
+    pending_subs = (
+        db.table("task_submissions")
+        .select("*, users(full_name), tasks(title)")
+        .eq("status", "pending")
+        .order("created_at", desc=True)
+        .execute().data or []
+    )
+    return templates.TemplateResponse("admin/tasks.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "tasks": tasks,
+        "cat_suggestions": cat_suggestions,
+        "pending_subs": pending_subs,
+    })
 
 
 @router.get("/withdraw", response_class=HTMLResponse)
