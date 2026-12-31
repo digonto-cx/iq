@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}লেনদেনের হিস্ট্রি — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Top Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/app" class="w-9 h-9 rounded-full bg-surface/90 border border-sage-100 flex items-center justify-center text-ink-900">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div>
+        <h1 class="text-lg font-bold text-ink-900 leading-tight">লেনদেনের হিস্ট্রি</h1>
+        <p class="text-[11px] text-ink-400">আপনার সকল আয় ও উইথড্র রেকর্ড</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-sage-100 text-sage-900 text-xs font-extrabold">
+      {{ "%.2f"|format(user.balance) }}৳
+    </span>
+  </section>
+
+  <!-- Segmented Tab Switcher (আয় / উইথড্র) -->
+  <div class="p-1.5 rounded-2xl bg-surface/90 border border-sage-200/80 shadow-soft grid grid-cols-2 gap-1.5">
+    <button type="button" id="tab-btn-income" onclick="switchHistoryTab('income')"
+      class="py-2.5 rounded-xl text-sm font-bold transition bg-sage-700 text-white shadow-sm">
+      অ্যাড মানি ও আয় (<span class="num">{{ income_txs|length }}</span>)
+    </button>
+    <button type="button" id="tab-btn-withdraw" onclick="switchHistoryTab('withdraw')"
+      class="py-2.5 rounded-xl text-sm font-bold transition text-ink-600 hover:bg-sage-50">
+      উইথড্র (<span class="num">{{ withdrawals|length }}</span>)
+    </button>
+  </div>
+
+  <!-- TAB 1: Add Money / Income Transactions -->
+  <section id="tab-panel-income" class="space-y-2.5 pb-4">
+    {% if income_txs %}
+      <div class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/60">
+        {% for tx in income_txs %}
+        {% set tx_labels = {
+          'join_bonus': ('জয়েন বোনাস', 'bg-emerald-100 text-emerald-800'),
+          'refer_bonus': ('রেফার বোনাস', 'bg-indigo-100 text-indigo-800'),
+          'milestone_bonus': ('মাইলস্টোন', 'bg-amber-100 text-amber-800'),
+          'mining_claim': ('মাইনিং', 'bg-sage-100 text-sage-900'),
+          'task': ('টাস্ক', 'bg-sky-100 text-sky-800')
+        } %}
+        {% set lbl, badge_cls = tx_labels.get(tx.tx_type, ('আয়', 'bg-sage-100 text-sage-900')) %}
+        <div class="p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-sage-50 text-sage-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-{{ 'mining' if tx.tx_type == 'mining_claim' else ('refer' if 'refer' in tx.tx_type or 'milestone' in tx.tx_type else 'task') }}"></use></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-ink-900 truncate">{{ tx.description }}</p>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold {{ badge_cls }}">{{ lbl }}</span>
+                <span class="num text-[10px] text-ink-400">{{ tx.created_at[:10] }} {{ tx.created_at[11:16] }}</span>
+              </div>
+            </div>
+          </div>
+          <span class="num shrink-0 text-sm font-extrabold text-brand-green">+{{ "%.2f"|format(tx.amount) }}৳</span>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="glass-card p-8 text-center text-sm text-ink-400">
+        এখনো কোনো আয় বা অ্যাড মানি হিস্ট্রি নেই।
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- TAB 2: Withdraw Data + View Receipt Button -->
+  <section id="tab-panel-withdraw" class="hidden space-y-2.5 pb-4">
+    {% if withdrawals %}
+      <div class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/60">
+        {% for w in withdrawals %}
+        <div class="p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <p class="en text-sm font-bold text-ink-900">{{ w.method }}</p>
+              <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold
+                {{ 'bg-emerald-100 text-emerald-800' if w.status == 'paid' else ('bg-red-100 text-red-700' if w.status == 'rejected' else 'bg-amber-100 text-amber-800') }}">
+                {{ 'পেইড' if w.status == 'paid' else ('রিজেক্টেড' if w.status == 'rejected' else 'পেন্ডিং') }}
+              </span>
+            </div>
+            <p class="num text-xs text-ink-600 mt-0.5">{{ w.account_number }}</p>
+            <p class="num text-[10px] text-ink-400 mt-0.5">{{ w.created_at[:10] }} {{ w.created_at[11:16] }}</p>
+          </div>
+
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <span class="num text-sm font-extrabold text-ink-900">{{ "%.2f"|format(w.amount) }}৳</span>
+            <button type="button"
+              class="receipt-view-btn px-3 py-1 rounded-pill bg-ink-900 text-white text-[11px] font-bold hover:bg-sage-700 active:scale-95 transition"
+              data-id="{{ w.id[:8]|upper }}"
+              data-method="{{ w.method }}"
+              data-number="{{ w.account_number }}"
+              data-amount="{{ '%.2f'|format(w.amount) }}"
+              data-status="{{ w.status }}"
+              data-date="{{ w.created_at[:10] }} {{ w.created_at[11:16] }}"
+              data-note="{{ w.admin_note or '' }}">
+              দেখুন
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="glass-card p-8 text-center space-y-3">
+        <p class="text-sm text-ink-400">এখনো কোনো উইথড্র রেকর্ড নেই।</p>
+        <a href="/withdraw" class="inline-block px-5 py-2 rounded-pill bg-sage-700 text-white text-xs font-bold">উইথড্র করুন</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Perforated Ticket Receipt Popup Modal ("রশিদ") -->
+  <div id="receipt-modal" class="fixed inset-0 bg-ink-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-surface rounded-[28px] pt-10 pb-6 px-6 shadow-2xl relative space-y-4">
+      <!-- Overlapping Status Icon -->
+      <div id="r-status-circle" class="w-16 h-16 rounded-full bg-brand-green text-white border-4 border-surface shadow-glow flex items-center justify-center absolute -top-8 left-1/2 -translate-x-1/2 text-2xl font-extrabold">
+        ✓
+      </div>
+
+      <div class="text-center">
+        <p class="text-[11px] font-bold text-sage-700 tracking-wide uppercase en">InspireQ • Digital Receipt</p>
+        <h3 class="text-xl font-extrabold text-ink-900 mt-0.5">পেমেন্ট রশিদ</h3>
+        <span id="r-status-badge" class="inline-block mt-1.5 px-3 py-0.5 rounded-pill text-xs font-bold bg-amber-100 text-amber-800">পেন্ডিং</span>
+      </div>
+
+      <!-- Dashed Ticket Divider -->
+      <div class="border-t-2 border-dashed border-sage-200 relative my-2">
+        <span class="w-5 h-5 rounded-full bg-ink-900/45 absolute -left-8 -top-2.5"></span>
+        <span class="w-5 h-5 rounded-full bg-ink-900/45 absolute -right-8 -top-2.5"></span>
+      </div>
+
+      <!-- Receipt Details -->
+      <div class="space-y-2.5 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-ink-400 text-xs">রশিদ আইডি</span>
+          <span id="r-id" class="en font-bold text-ink-900 text-xs">#IQ-0000</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-ink-400 text-xs">মাধ্যম</span>
+          <span id="r-method" class="en font-bold text-ink-900">bKash</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-ink-400 text-xs">নম্বর</span>
+          <span id="r-number" class="num font-bold text-ink-900">01XXXXXXXXX</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-ink-400 text-xs">তারিখ ও সময়</span>
+          <span id="r-date" class="num font-semibold text-ink-600 text-xs">--</span>
+        </div>
+        <div id="r-note-wrap" class="hidden p-3 rounded-xl bg-sage-50 border border-sage-100 text-xs text-sage-900">
+          <span class="font-bold block mb-0.5">অ্যাডমিন নোট:</span>
+          <span id="r-note"></span>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-sage-100 flex items-center justify-between">
+        <span class="text-sm font-bold text-ink-600">মোট পরিমাণ</span>
+        <span id="r-amount" class="num text-2xl font-extrabold text-sage-700">0.00৳</span>
+      </div>
+
+      <button type="button" onclick="closeReceiptModal()"
+        class="w-full py-3.5 rounded-pill bg-ink-900 text-white font-bold hover:bg-sage-900 active:scale-[0.99] transition">
+        বন্ধ করুন
+      </button>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchHistoryTab(tab) {
+    const incBtn = document.getElementById('tab-btn-income');
+    const witBtn = document.getElementById('tab-btn-withdraw');
+    const incPanel = document.getElementById('tab-panel-income');
+    const witPanel = document.getElementById('tab-panel-withdraw');
+
+    if (tab === 'withdraw') {
+      incPanel.classList.add('hidden');
+      witPanel.classList.remove('hidden');
+      witBtn.className = 'py-2.5 rounded-xl text-sm font-bold transition bg-sage-700 text-white shadow-sm';
+      incBtn.className = 'py-2.5 rounded-xl text-sm font-bold transition text-ink-600 hover:bg-sage-50';
+    } else {
+      witPanel.classList.add('hidden');
+      incPanel.classList.remove('hidden');
+      incBtn.className = 'py-2.5 rounded-xl text-sm font-bold transition bg-sage-700 text-white shadow-sm';
+      witBtn.className = 'py-2.5 rounded-xl text-sm font-bold transition text-ink-600 hover:bg-sage-50';
+    }
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receipt-modal').classList.add('hidden');
+  }
+
+  document.querySelectorAll('.receipt-view-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      const method = btn.getAttribute('data-method');
+      const number = btn.getAttribute('data-number');
+      const amount = btn.getAttribute('data-amount');
+      const status = btn.getAttribute('data-status');
+      const date = btn.getAttribute('data-date');
+      const note = (btn.getAttribute('data-note') || '').trim();
+
+      document.getElementById('r-id').textContent = `#IQ-${id}`;
+      document.getElementById('r-method').textContent = method;
+      document.getElementById('r-number').textContent = number;
+      document.getElementById('r-amount').textContent = `${amount}৳`;
+      document.getElementById('r-date').textContent = date;
+
+      const circle = document.getElementById('r-status-circle');
+      const badge = document.getElementById('r-status-badge');
+
+      if (status === 'paid') {
+        circle.textContent = '✓';
+        circle.className = 'w-16 h-16 rounded-full bg-brand-green text-white border-4 border-surface shadow-glow flex items-center justify-center absolute -top-8 left-1/2 -translate-x-1/2 text-2xl font-extrabold';
+        badge.textContent = 'পেইড (সফল)';
+        badge.className = 'inline-block mt-1.5 px-3 py-0.5 rounded-pill text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else if (status === 'rejected') {
+        circle.textContent = '✕';
+        circle.className = 'w-16 h-16 rounded-full bg-red-500 text-white border-4 border-surface shadow-lg flex items-center justify-center absolute -top-8 left-1/2 -translate-x-1/2 text-2xl font-extrabold';
+        badge.textContent = 'রিজেক্টেড';
+        badge.className = 'inline-block mt-1.5 px-3 py-0.5 rounded-pill text-xs font-bold bg-red-100 text-red-700';
+      } else {
+        circle.textContent = '…';
+        circle.className = 'w-16 h-16 rounded-full bg-amber-500 text-white border-4 border-surface shadow-lg flex items-center justify-center absolute -top-8 left-1/2 -translate-x-1/2 text-2xl font-extrabold';
+        badge.textContent = 'রিভিউ পেন্ডিং';
+        badge.className = 'inline-block mt-1.5 px-3 py-0.5 rounded-pill text-xs font-bold bg-amber-100 text-amber-800';
+      }
+
+      const noteWrap = document.getElementById('r-note-wrap');
+      if (note.length > 0) {
+        document.getElementById('r-note').textContent = note;
+        noteWrap.classList.remove('hidden');
+      } else {
+        noteWrap.classList.add('hidden');
+      }
+
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    });
+  });
+
+  // Close modal on backdrop tap
+  document.getElementById('receipt-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'receipt-modal') closeReceiptModal();
+  });
+
+  // Support ?tab=withdraw shortcut
+  if (new URLSearchParams(window.location.search).get('tab') === 'withdraw') {
+    switchHistoryTab('withdraw');
+  }
+</script>
+{% endblock %}

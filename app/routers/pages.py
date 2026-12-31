@@ -259,3 +259,36 @@ async def income_page(request: Request):
         return RedirectResponse(url="/login", status_code=302)
     cfg = _get_settings(get_db())
     return templates.TemplateResponse("app/income.html", {"request": request, "user": user, "settings": cfg})
+
+
+@router.get("/history", response_class=HTMLResponse)
+async def history_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    db = get_db()
+    cfg = _get_settings(db)
+    income_txs = (
+        db.table("transactions")
+        .select("*")
+        .eq("user_id", user["id"])
+        .eq("direction", "credit")
+        .order("created_at", desc=True)
+        .limit(100)
+        .execute().data or []
+    )
+    withdrawals = (
+        db.table("withdrawals")
+        .select("*")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(100)
+        .execute().data or []
+    )
+    return templates.TemplateResponse("app/history.html", {
+        "request": request,
+        "user": user,
+        "settings": cfg,
+        "income_txs": income_txs,
+        "withdrawals": withdrawals
+    })
