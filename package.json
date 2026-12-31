@@ -1,0 +1,12 @@
+{
+  "name": "inspireq-ui",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:css": "npx tailwindcss -i ./app/static/css/input.css -o ./app/static/css/output.css --watch",
+    "build:css": "npx tailwindcss -i ./app/static/css/input.css -o ./app/static/css/output.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.15"
+  }
+}
