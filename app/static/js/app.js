@@ -1,3 +1,10 @@
+let iqDeferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  iqDeferredInstallPrompt = e;
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Register Service Worker silently
   if ('serviceWorker' in navigator) {
@@ -25,33 +32,33 @@ document.addEventListener('DOMContentLoaded', () => {
   if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
   if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleDrawer(false));
 
-  // 3. App Install Prompt (No "PWA" wording anywhere)
-  let deferredPrompt = null;
-  const installBtns = document.querySelectorAll('[data-install-app]');
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    installBtns.forEach((btn) => btn.classList.remove('hidden'));
-  });
-
-  installBtns.forEach((btn) => {
+  // 3. Direct App Install Trigger (No "PWA" wording anywhere)
+  document.querySelectorAll('[data-install-app]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
+      if (window.matchMedia('(display-mode: standalone)').matches) {
+        return window.iqToast('অ্যাপটি ইতোমধ্যেই আপনার ফোনে ইন্সটল করা আছে!', 'success');
+      }
+
+      if (iqDeferredInstallPrompt) {
+        iqDeferredInstallPrompt.prompt();
+        const { outcome } = await iqDeferredInstallPrompt.userChoice;
         if (outcome === 'accepted') {
-          window.iqToast('অ্যাপটি আপনার ফোনে ইন্সটল হচ্ছে!', 'success');
+          window.iqToast('অ্যাপটি ডাউনলোড ও ইন্সটল হচ্ছে!', 'success');
         }
-        deferredPrompt = null;
+        iqDeferredInstallPrompt = null;
       } else {
-        window.iqToast('ব্রাউজার মেনু থেকে "Add to Home screen" সিলেক্ট করে অ্যাপ ইন্সটল করুন।', 'info');
+        // Fallback Sheet (HTTP IP টেস্ট বা iOS Safari-এর জন্য)
+        const modal = document.getElementById('iq-install-guide');
+        if (modal) {
+          modal.classList.remove('hidden');
+        } else {
+          window.iqToast('ব্রাউজার মেনু (⋮) থেকে "Install app" বা "Add to Home screen" চাপুন।', 'info');
+        }
       }
     });
   });
 });
 
-// Global Toast Helper
 window.iqToast = function (message, type = 'info') {
   const container = document.getElementById('iq-toast-container');
   if (!container) return;

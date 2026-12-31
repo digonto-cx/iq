@@ -1,6 +1,10 @@
-<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="48" height="48" rx="16" fill="#E4EEEE"/>
-  <path d="M16 19.5V29.5C16 33.6421 19.3579 37 23.5 37C27.6421 37 31 33.6421 31 29.5V22.5" stroke="#27595D" stroke-width="4.2" stroke-linecap="round"/>
-  <circle cx="16" cy="13.5" r="2.6" fill="#27595D"/>
-  <path d="M27.5 16.5L33 11M33 11H28M33 11V16" stroke="#5C8587" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="20" fill="#DFF0EA"/>
+  <!-- Soft Inner Ambient Highlight -->
+  <circle cx="20" cy="18" r="14" fill="#FFFFFF" fill-opacity="0.55"/>
+  <!-- Reference-inspired Bold Organic iQ Loop -->
+  <path d="M21 25V36.5C21 42.5751 25.9249 47.5 32 47.5C38.0751 47.5 43 42.5751 43 36.5V29.5" stroke="#128564" stroke-width="6.2" stroke-linecap="round"/>
+  <circle cx="21" cy="16.5" r="3.4" fill="#128564"/>
+  <!-- Sleek Q Tail / Growth Arrow -->
+  <path d="M35.5 24.5L45.5 14.5M45.5 14.5H37.5M45.5 14.5V22.5" stroke="#0B4F3C" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

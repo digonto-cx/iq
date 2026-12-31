@@ -40,7 +40,8 @@ async def login_page(request: Request):
     user = await get_current_user_optional(request)
     if user:
         return RedirectResponse(url="/app", status_code=302)
-    return templates.TemplateResponse("auth/login.html", {"request": request})
+    cfg = _get_settings(get_db())
+    return templates.TemplateResponse("auth/login.html", {"request": request, "settings": cfg})
 
 
 @router.get("/signup", response_class=HTMLResponse)
@@ -48,7 +49,8 @@ async def signup_page(request: Request, ref: str = ""):
     user = await get_current_user_optional(request)
     if user:
         return RedirectResponse(url="/app", status_code=302)
-    return templates.TemplateResponse("auth/signup.html", {"request": request, "ref_code": ref})
+    cfg = _get_settings(get_db())
+    return templates.TemplateResponse("auth/signup.html", {"request": request, "ref_code": ref, "settings": cfg})
 
 
 @router.get("/app", response_class=HTMLResponse)
@@ -60,7 +62,8 @@ async def dashboard_page(request: Request):
     db = get_db()
     cfg = _get_settings(db)
 
-    # Free Mining Plan for Dashboard Balance Card
+    # Free Mining Plan for Dashboard Balance Card (auto-hide after 3 days expiry)
+    now_utc = datetime.now(timezone.utc)
     plans_res = (
         db.table("user_mining_plans")
         .select("*, mining_packages(*)")
@@ -68,7 +71,17 @@ async def dashboard_page(request: Request):
         .eq("status", "active")
         .execute()
     )
-    free_plan = next((p for p in (plans_res.data or []) if p["mining_packages"]["is_free"]), None)
+    free_plan = None
+    for p in (plans_res.data or []):
+        if p["mining_packages"]["is_free"]:
+            exp_str = p.get("expires_at")
+            if exp_str:
+                exp_dt = datetime.fromisoformat(exp_str.replace("Z", "+00:00"))
+                if now_utc >= exp_dt:
+                    db.table("user_mining_plans").update({"status": "expired"}).eq("id", p["id"]).execute()
+                    continue
+            free_plan = p
+            break
 
     return templates.TemplateResponse("app/dashboard.html", {
         "request": request,
@@ -86,17 +99,34 @@ async def mining_page(request: Request):
         return RedirectResponse(url="/login", status_code=302)
 
     db = get_db()
-    packages = db.table("mining_packages").select("*").eq("is_active", True).order("sort_order").execute().data or []
-    user_plans = (
+    now_utc = datetime.now(timezone.utc)
+    raw_packages = db.table("mining_packages").select("*").eq("is_active", True).order("sort_order").execute().data or []
+    all_user_plans = (
         db.table("user_mining_plans")
         .select("*, mining_packages(*)")
         .eq("user_id", user["id"])
-        .eq("status", "active")
         .execute().data or []
     )
     payment_methods = db.table("payment_methods").select("*").eq("is_active", True).order("sort_order").execute().data or []
 
-    active_by_pkg = {p["package_id"]: p for p in user_plans}
+    active_by_pkg = {}
+    expired_free_pkg_ids = set()
+    for p in all_user_plans:
+        is_free_pkg = p["mining_packages"]["is_free"]
+        exp_str = p.get("expires_at")
+        is_expired = (p.get("status") == "expired")
+        if exp_str and not is_expired:
+            exp_dt = datetime.fromisoformat(exp_str.replace("Z", "+00:00"))
+            if now_utc >= exp_dt:
+                is_expired = True
+                db.table("user_mining_plans").update({"status": "expired"}).eq("id", p["id"]).execute()
+        if is_free_pkg and is_expired:
+            expired_free_pkg_ids.add(p["package_id"])
+        elif not is_expired and p.get("status") == "active":
+            active_by_pkg[p["package_id"]] = p
+
+    # Hide free plan completely once its 3-day period expires
+    packages = [pkg for pkg in raw_packages if not (pkg["is_free"] and pkg["id"] in expired_free_pkg_ids)]
 
     return templates.TemplateResponse("app/mining.html", {
         "request": request,

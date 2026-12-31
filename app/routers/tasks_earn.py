@@ -6,6 +6,9 @@ from app.core.security import require_user
 
 router = APIRouter()
 
+MIN_WITHDRAW_AMOUNT = 370.0
+MIN_REQUIRED_REFERS = 4
+
 
 class WithdrawRequest(BaseModel):
     method: str
@@ -24,10 +27,21 @@ async def create_withdraw(payload: WithdrawRequest, user: dict = Depends(require
         raise HTTPException(status_code=400, detail="সঠিক পেমেন্ট মাধ্যম নির্বাচন করুন।")
 
     if len(account) < 11:
-        raise HTTPException(status_code=400, detail="সঠিক ১১ ডিজিটের নম্বর দিন।")
+        raise HTTPException(status_code=400, detail="সঠিক 11 ডিজিটের মোবাইল নম্বর দিন।")
 
-    if amount < 100:
-        raise HTTPException(status_code=400, detail="সর্বনিম্ন উইথড্র ১০০ টাকা।")
+    valid_refers = int(user.get("valid_refer_count", 0))
+    if valid_refers < MIN_REQUIRED_REFERS:
+        remaining = MIN_REQUIRED_REFERS - valid_refers
+        raise HTTPException(
+            status_code=400,
+            detail=f"উইথড্র করতে কমপক্ষে {MIN_REQUIRED_REFERS}টি সফল রেফার প্রয়োজন। আপনার আরও {remaining}টি রেফার বাকি আছে।"
+        )
+
+    if amount < MIN_WITHDRAW_AMOUNT:
+        raise HTTPException(
+            status_code=400,
+            detail=f"সর্বনিম্ন উইথড্র {int(MIN_WITHDRAW_AMOUNT)}৳।"
+        )
 
     current_balance = float(user["balance"])
     if current_balance < amount:
@@ -55,4 +69,4 @@ async def create_withdraw(payload: WithdrawRequest, user: dict = Depends(require
         "status": "pending"
     }).execute()
 
-    return {"ok": True, "message": "উইথড্র রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে।"}
+    return {"ok": True, "message": "উইথড্র রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!"}

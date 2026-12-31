@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="/static/svg/logo-iq.svg" />
   <link rel="stylesheet" href="/static/css/output.css" />
 </head>
-<body class="ambient-bg min-h-screen text-ink-900">
-  <div class="max-w-md mx-auto px-5 py-6 flex flex-col justify-between min-h-screen">
+<body class="ambient-bg min-h-screen text-ink-900 overflow-x-hidden">
+  <div class="max-w-md mx-auto px-5 py-6 space-y-10">
 
     <!-- Top Nav -->
     <header class="flex items-center justify-between">
@@ -16,15 +16,20 @@
         <img src="/static/svg/logo-iq.svg" alt="iQ" class="w-10 h-10 rounded-2xl shadow-soft" />
         <span class="font-english font-bold text-xl">Inspire<span class="text-sage-700">Q</span></span>
       </div>
-      <a href="/login" class="px-5 py-2.5 rounded-pill bg-surface border border-sage-100 shadow-soft text-scale-sm font-semibold hover:bg-sage-50 transition">
-        লগইন
-      </a>
+      <div class="flex items-center gap-2">
+        <a href="/login" class="px-4 py-2 rounded-pill bg-surface/90 border border-sage-100 shadow-soft text-scale-sm font-semibold hover:bg-sage-50 transition">
+          লগইন
+        </a>
+        <a href="/signup" class="px-4 py-2 rounded-pill bg-sage-700 text-white shadow-soft text-scale-sm font-semibold hover:bg-sage-900 transition">
+          শুরু করুন
+        </a>
+      </div>
     </header>
 
     <!-- Hero Section -->
-    <section class="my-8 space-y-6">
+    <section class="space-y-6">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-pill bg-sage-100 text-sage-900 text-scale-sm font-semibold">
-        <span class="w-2 h-2 rounded-full bg-sage-700 animate-pulse"></span>
+        <span class="w-2 h-2 rounded-full bg-brand-green animate-pulse"></span>
         <span>জয়েনিং বোনাস <span class="num">20৳</span> পর্যন্ত</span>
       </div>
 
@@ -36,9 +41,17 @@
         প্রতি <span class="num font-semibold text-ink-900">8</span> ঘণ্টায় ফ্রি মাইনিং, সহজ মাইক্রো-টাস্ক, এবং ইনস্ট্যান্ট রেফার রিওয়ার্ড—সবকিছু এখন একটি আধুনিক প্ল্যাটফর্মে।
       </p>
 
-      <!-- Reference-inspired Floating Preview Card -->
-      <div class="glass-card p-5 space-y-4">
-        <div class="flex items-center justify-between">
+      <!-- Hero Preview Card with Subtle Vector SVG Background -->
+      <div class="glass-card p-5 space-y-4 relative overflow-hidden">
+        <!-- Card Background Vector SVG -->
+        <svg class="pointer-events-none absolute -right-8 -top-8 w-52 h-52 text-sage-300 opacity-30" viewBox="0 0 200 200" fill="none">
+          <circle cx="120" cy="80" r="72" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <circle cx="120" cy="80" r="48" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M20 150C70 110 120 130 185 65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="120" cy="80" r="6" fill="currentColor"/>
+        </svg>
+
+        <div class="flex items-center justify-between relative z-10">
           <div>
             <p class="text-scale-sm text-ink-400">ফ্রি মাইনিং রিওয়ার্ড</p>
             <p class="text-scale-lg font-bold num text-ink-900">9.00 ৳ <span class="text-scale-sm font-bangla font-normal text-ink-600">/ প্রতি <span class="num">8</span> ঘণ্টা</span></p>
@@ -50,24 +63,24 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-sage-100 text-center">
-          <div class="bg-sage-50 rounded-2xl p-3">
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-sage-100 text-center relative z-10">
+          <div class="bg-sage-50/90 rounded-2xl p-3">
             <p class="num font-bold text-ink-900">15৳</p>
             <p class="text-scale-sm text-ink-600">প্রতি রেফার</p>
           </div>
-          <div class="bg-sage-50 rounded-2xl p-3">
+          <div class="bg-sage-50/90 rounded-2xl p-3">
             <p class="num font-bold text-ink-900">6</p>
             <p class="text-scale-sm text-ink-600">মাইনিং প্যাক</p>
           </div>
-          <div class="bg-sage-50 rounded-2xl p-3">
+          <div class="bg-sage-50/90 rounded-2xl p-3">
             <p class="num font-bold text-ink-900">24/7</p>
             <p class="text-scale-sm text-ink-600">সাপোর্ট</p>
           </div>
         </div>
       </div>
 
-      <!-- CTA Buttons -->
-      <div class="flex flex-col gap-3 pt-2">
+      <!-- Primary CTAs -->
+      <div class="flex flex-col gap-3">
         <a href="/signup" class="w-full py-4 rounded-pill bg-ink-900 text-white font-semibold text-center shadow-glass hover:bg-sage-900 transition flex items-center justify-center gap-2">
           <span>নতুন একাউন্ট খুলুন</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -80,7 +93,79 @@
       </div>
     </section>
 
-    <footer class="text-center text-scale-sm text-ink-400 pt-4">
+    <!-- Section 2: How It Works (01 - 03) -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-scale-lg font-bold text-ink-900">কিভাবে কাজ করে?</h2>
+        <span class="en text-scale-sm font-semibold text-sage-700">3 EASY STEPS</span>
+      </div>
+
+      <div class="space-y-3">
+        <div class="glass-card p-4 flex items-center gap-4 relative overflow-hidden">
+          <span class="num w-11 h-11 shrink-0 rounded-2xl bg-sage-100 text-sage-900 font-extrabold flex items-center justify-center">01</span>
+          <div>
+            <h3 class="text-scale-base font-bold text-ink-900">একাউন্ট খুলুন ও বোনাস পান</h3>
+            <p class="text-scale-sm text-ink-600">আপনার জিমেইল দিয়ে জয়েন করে তাৎক্ষণিক <span class="num font-semibold">10৳–20৳</span> ওয়েলকাম বোনাস পান।</p>
+          </div>
+        </div>
+
+        <div class="glass-card p-4 flex items-center gap-4 relative overflow-hidden">
+          <span class="num w-11 h-11 shrink-0 rounded-2xl bg-sage-100 text-sage-900 font-extrabold flex items-center justify-center">02</span>
+          <div>
+            <h3 class="text-scale-base font-bold text-ink-900">ফ্রি মাইনিং ও টাস্ক কমপ্লিট</h3>
+            <p class="text-scale-sm text-ink-600">প্রতি <span class="num font-semibold">8</span> ঘণ্টায় <span class="num font-semibold">9৳</span> ফ্রি ক্লেইম এবং টাস্ক ও রেফারে আয় বাড়ান।</p>
+          </div>
+        </div>
+
+        <div class="glass-card p-4 flex items-center gap-4 relative overflow-hidden">
+          <span class="num w-11 h-11 shrink-0 rounded-2xl bg-sage-700 text-white font-extrabold flex items-center justify-center">03</span>
+          <div>
+            <h3 class="text-scale-base font-bold text-ink-900">সহজ পেমেন্টে উইথড্র</h3>
+            <p class="text-scale-sm text-ink-600"><span class="en font-semibold">bKash, Nagad</span> বা <span class="en font-semibold">Rocket</span>-এ সরাসরি টাকা উত্তোলন করুন।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Key Features Grid -->
+    <section class="space-y-4">
+      <h2 class="text-scale-lg font-bold text-ink-900">কেন <span class="en">InspireQ</span> আলাদা?</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="glass-card p-4 space-y-2 relative overflow-hidden">
+          <svg class="pointer-events-none absolute -right-4 -bottom-4 w-20 h-20 text-sage-200 opacity-50" viewBox="0 0 80 80" fill="none">
+            <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center font-english font-bold">iQ</div>
+          <h3 class="text-scale-base font-bold text-ink-900">প্রসেসর মাইনিং</h3>
+          <p class="text-scale-sm text-ink-600">ফ্রি ও প্রো প্রসেসরে দ্রুত ক্লেইম সুবিধা।</p>
+        </div>
+
+        <div class="glass-card p-4 space-y-2 relative overflow-hidden">
+          <svg class="pointer-events-none absolute -right-4 -bottom-4 w-20 h-20 text-sage-200 opacity-50" viewBox="0 0 80 80" fill="none">
+            <rect x="20" y="20" width="48" height="48" rx="14" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center font-english font-bold num">50+</div>
+          <h3 class="text-scale-base font-bold text-ink-900">রেফার মাইলস্টোন</h3>
+          <p class="text-scale-sm text-ink-600"><span class="num font-semibold">50</span> রেফারে <span class="num font-semibold">500৳</span> ও <span class="num font-semibold">100</span> রেফারে <span class="num font-semibold">1200৳</span>।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA Card with SVG Wave -->
+    <section class="glass-card p-6 text-center space-y-4 relative overflow-hidden bg-gradient-to-br from-sage-100/70 to-white">
+      <svg class="pointer-events-none absolute inset-0 w-full h-full text-sage-300 opacity-25" preserveAspectRatio="none" viewBox="0 0 400 180" fill="none">
+        <path d="M0 140 C100 90 220 170 400 100 L400 180 L0 180 Z" fill="currentColor"/>
+      </svg>
+      <div class="relative z-10 space-y-3">
+        <h2 class="text-scale-lg font-bold text-ink-900">আজই শুরু করতে প্রস্তুত?</h2>
+        <p class="text-scale-sm text-ink-600">কোনো ইনভেস্টমেন্ট ছাড়াই ফ্রি মাইনিং দিয়ে আপনার প্রথম আয় শুরু করুন।</p>
+        <a href="/signup" class="inline-block px-8 py-3.5 rounded-pill bg-sage-700 text-white font-bold shadow-glow hover:bg-sage-900 transition">
+          ফ্রি একাউন্ট খুলুন →
+        </a>
+      </div>
+    </section>
+
+    <footer class="text-center text-scale-sm text-ink-400 pt-2 pb-4">
       © <span class="num">2025</span> <span class="en font-semibold">InspireQ</span>. সর্বস্বত্ব সংরক্ষিত।
     </footer>
   </div>

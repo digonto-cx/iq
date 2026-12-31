@@ -9,32 +9,39 @@
     @apply bg-canvas text-ink-900 font-bangla antialiased selection:bg-sage-200 selection:text-ink-900;
   }
 
-  /* English & Numeric characters automatically use Montserrat */
   .num, .en {
     @apply font-english tabular-nums;
   }
 }
 
 @layer components {
-  /* Layered Glass Card */
+  /* Layered Glass with Top Specular Light */
   .glass-card {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    @apply shadow-soft rounded-card;
+    background: rgba(255, 255, 255, 0.80);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 10px 30px rgba(11, 79, 60, 0.05);
+    @apply rounded-card;
   }
 
-  /* Ambient Soft Glow Background */
+  /* Soft Emerald-Sage Ambient Light Backdrop */
   .ambient-bg {
+    background-color: #F4F8F6;
     background-image:
-      radial-gradient(circle at 12% 8%, rgba(164, 192, 192, 0.22) 0%, transparent 42%),
-      radial-gradient(circle at 88% 18%, rgba(228, 238, 238, 0.45) 0%, transparent 45%);
+      radial-gradient(circle at 15% 6%, rgba(16, 185, 129, 0.16) 0%, transparent 40%),
+      radial-gradient(circle at 88% 14%, rgba(156, 202, 192, 0.34) 0%, transparent 44%),
+      radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.10) 0%, transparent 48%);
+    background-attachment: fixed;
   }
 
-  /* Marquee Notice Animation */
+  /* Single-Line Smooth Marquee */
   .marquee-track {
-    display: flex;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
     width: max-content;
     animation: marqueeScroll 22s linear infinite;
   }
@@ -46,4 +53,116 @@
 @keyframes marqueeScroll {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
+}
+
+@keyframes floatPulse {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-2px) scale(1.04); }
+}
+.animate-float-soft {
+  animation: floatPulse 2.8s ease-in-out infinite;
+}
+
+/* Mining Processor Orbit & Energy Flow */
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmerFlow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+@keyframes coinFloatUp {
+  0% { opacity: 1; transform: translateY(0) scale(0.9); }
+  100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
+}
+.animate-spin-slow {
+  animation: spinSlow 7s linear infinite;
+}
+.mining-energy-shimmer {
+  animation: shimmerFlow 2.2s ease-in-out infinite;
+}
+.coin-burst {
+  animation: coinFloatUp 0.9s ease-out forwards;
+}
+
+/* Realistic Pickaxe Mining Swing & Impact Sparks */
+@keyframes pickaxeSwing {
+  0%, 100% { transform: rotate(-30deg); }
+  45% { transform: rotate(14deg); }
+  55% { transform: rotate(10deg); }
+}
+@keyframes sparkFlyA {
+  0%, 40% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  50% { opacity: 1; transform: translate(-5px, -7px) scale(1.15); }
+  85%, 100% { opacity: 0; transform: translate(-11px, -15px) scale(0.2); }
+}
+@keyframes sparkFlyB {
+  0%, 40% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  52% { opacity: 1; transform: translate(4px, -8px) scale(1.1); }
+  88%, 100% { opacity: 0; transform: translate(8px, -16px) scale(0.2); }
+}
+@keyframes rockShake {
+  0%, 42%, 58%, 100% { transform: translateX(0); }
+  47% { transform: translateX(-1.5px); }
+  52% { transform: translateX(1.5px); }
+}
+.animate-pickaxe {
+  transform-box: view-box;
+  transform-origin: 48px 32px;
+  animation: pickaxeSwing 1.3s ease-in-out infinite;
+}
+.animate-spark-a {
+  animation: sparkFlyA 1.3s ease-out infinite;
+}
+.animate-spark-b {
+  animation: sparkFlyB 1.3s ease-out infinite;
+}
+.animate-rock-hit {
+  animation: rockShake 1.3s ease-in-out infinite;
+}
+
+/* Realistic Circuit Trace Pulse */
+@keyframes circuitDash {
+  to { stroke-dashoffset: -28; }
+}
+.animate-circuit {
+  stroke-dasharray: 6 8;
+  animation: circuitDash 1.8s linear infinite;
+}
+
+/* Realistic Pickaxe Mining Swing & Impact Sparks */
+@keyframes pickaxeSwing {
+  0%, 100% { transform: rotate(-30deg); }
+  45% { transform: rotate(14deg); }
+  55% { transform: rotate(10deg); }
+}
+@keyframes sparkFlyA {
+  0%, 40% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  50% { opacity: 1; transform: translate(-5px, -7px) scale(1.15); }
+  85%, 100% { opacity: 0; transform: translate(-11px, -15px) scale(0.2); }
+}
+@keyframes sparkFlyB {
+  0%, 40% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  52% { opacity: 1; transform: translate(4px, -8px) scale(1.1); }
+  88%, 100% { opacity: 0; transform: translate(8px, -16px) scale(0.2); }
+}
+@keyframes rockShake {
+  0%, 42%, 58%, 100% { transform: translateX(0); }
+  47% { transform: translateX(-1.5px); }
+  52% { transform: translateX(1.5px); }
+}
+.animate-pickaxe {
+  transform-box: view-box;
+  transform-origin: 48px 32px;
+  animation: pickaxeSwing 1.3s ease-in-out infinite;
+}
+.animate-spark-a {
+  animation: sparkFlyA 1.3s ease-out infinite;
+}
+.animate-spark-b {
+  animation: sparkFlyB 1.3s ease-out infinite;
+}
+.animate-rock-hit {
+  animation: rockShake 1.3s ease-in-out infinite;
 }

@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}উইথড্র — InspireQ{% endblock %}
+
+{% block content %}
+  {% set min_withdraw = 370 %}
+  {% set req_refers = 4 %}
+  {% set cur_refers = user.valid_refer_count|int %}
+  {% set can_withdraw = (cur_refers >= req_refers) and (user.balance >= min_withdraw) %}
+
+  <style>
+    .w-logo-btn {
+      border: 1.5px solid #BFE0D4;
+      background: #FFFFFF;
+      transition: all 0.18s ease;
+    }
+    .w-logo-btn .w-check {
+      display: none;
+    }
+    .w-logo-btn.is-selected {
+      border: 2.5px solid #128564;
+      background: #EEF6F3;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+      transform: translateY(-1px);
+    }
+    .w-logo-btn.is-selected .w-check {
+      display: flex;
+    }
+  </style>
+
+  <!-- Minimal Top Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/app" class="w-9 h-9 rounded-full bg-surface/90 border border-sage-100 flex items-center justify-center text-ink-900">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <h1 class="text-lg font-bold text-ink-900">উইথড্র</h1>
+    </div>
+    <span class="num text-sm font-extrabold text-sage-700">{{ "%.2f"|format(user.balance) }} ৳</span>
+  </section>
+
+  <!-- Clear Rule Text at Top -->
+  <p class="text-center text-xs font-bold text-sage-900 bg-sage-100/80 border border-sage-200/80 rounded-pill py-2 px-3">
+    সর্বনিম্ন <span class="num text-sage-700 font-extrabold">{{ min_withdraw }}৳</span> উইথড্র এবং <span class="num text-sage-700 font-extrabold">{{ req_refers }}</span>টি সফল রেফার লাগবে
+  </p>
+
+  <!-- Minimal Open Withdraw Flow -->
+  <form id="withdraw-form" class="pt-1 space-y-6">
+
+    <!-- Amount Hero Input (Default 0) -->
+    <div class="text-center py-3 space-y-3">
+      <p class="text-xs font-medium text-ink-400">উইথড্র পরিমাণ লিখুন</p>
+      <div class="flex items-center justify-center gap-1 border-b-2 border-sage-200 focus-within:border-sage-700 pb-2 mx-8 transition">
+        <input type="number" id="w-amount" min="0" step="1" required value="0"
+          class="num w-36 bg-transparent text-center text-4xl font-extrabold text-ink-900 outline-none" />
+        <span class="text-2xl font-bold text-sage-700">৳</span>
+      </div>
+
+      <div class="flex items-center justify-center gap-2 pt-1">
+        {% for amt in [370, 500, 1000, 2000] %}
+        <button type="button" data-amt="{{ amt }}"
+          class="amt-preset num px-3.5 py-1.5 rounded-pill bg-surface border border-sage-200 text-xs font-bold text-ink-900 hover:border-sage-700 active:scale-95 transition">
+          {{ amt }}৳
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Logo-Only Payment Selector (bKash / Nagad / Rocket) -->
+    <div class="space-y-2.5">
+      <p class="text-xs font-bold text-ink-600 px-1">মাধ্যম নির্বাচন করুন</p>
+      <input type="hidden" id="w-method" value="bKash" />
+
+      <div class="grid grid-cols-3 gap-3">
+        <!-- bKash -->
+        <button type="button" data-method="bKash" aria-label="bKash"
+          class="w-logo-btn is-selected relative h-16 rounded-2xl flex items-center justify-center p-2.5 shadow-soft active:scale-95">
+          <img src="https://i.pinimg.com/736x/22/1a/12/221a12ac83c784938a48b5eef12fa140.jpg" alt="bKash"
+            class="h-10 w-auto max-w-full object-contain rounded-lg pointer-events-none" />
+          <span class="w-check w-5 h-5 rounded-full bg-sage-700 text-white text-[10px] font-bold items-center justify-center absolute -top-2 -right-2 shadow-sm">✓</span>
+        </button>
+
+        <!-- Nagad -->
+        <button type="button" data-method="Nagad" aria-label="Nagad"
+          class="w-logo-btn relative h-16 rounded-2xl flex items-center justify-center p-2.5 shadow-soft active:scale-95">
+          <img src="https://static.vecteezy.com/system/resources/previews/068/764/276/non_2x/nagan-logo-mobile-banking-app-icon-transparent-background-free-png.png" alt="Nagad"
+            class="h-10 w-auto max-w-full object-contain rounded-lg pointer-events-none" />
+          <span class="w-check w-5 h-5 rounded-full bg-sage-700 text-white text-[10px] font-bold items-center justify-center absolute -top-2 -right-2 shadow-sm">✓</span>
+        </button>
+
+        <!-- Rocket -->
+        <button type="button" data-method="Rocket" aria-label="Rocket"
+          class="w-logo-btn relative h-16 rounded-2xl flex items-center justify-center p-2.5 shadow-soft active:scale-95">
+          <img src="https://static.vecteezy.com/system/resources/thumbnails/068/706/013/small_2x/rocket-color-logo-mobile-banking-icon-free-png.png" alt="Rocket"
+            class="h-10 w-auto max-w-full object-contain rounded-lg pointer-events-none" />
+          <span class="w-check w-5 h-5 rounded-full bg-sage-700 text-white text-[10px] font-bold items-center justify-center absolute -top-2 -right-2 shadow-sm">✓</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Clean Receiver Number Input -->
+    <div class="space-y-1.5">
+      <label class="block text-xs font-bold text-ink-600 px-1">রিসিভার নম্বর</label>
+      <input type="text" id="w-number" required maxlength="14" placeholder="01XXXXXXXXX"
+        class="num w-full px-4 py-3.5 rounded-2xl bg-surface border border-sage-200 focus:border-sage-700 outline-none transition text-base font-bold tracking-wide shadow-soft" />
+    </div>
+
+    <!-- Subtle Inline Refer Progress -->
+    {% if cur_refers < req_refers %}
+    <div class="flex items-center justify-between text-xs px-1">
+      <span class="text-ink-600">আপনার সফল রেফার: <strong class="num text-ink-900">{{ cur_refers }}/{{ req_refers }}</strong></span>
+      <a href="/refer" class="font-bold text-sage-700 hover:underline">রেফার করুন →</a>
+    </div>
+    {% endif %}
+
+    <!-- Primary CTA Button -->
+    <button type="submit" id="w-submit-btn"
+      class="w-full py-4 rounded-pill {{ 'bg-gradient-to-r from-sage-700 to-brand-green shadow-glow' if can_withdraw else 'bg-ink-900' }} text-white font-bold active:scale-[0.99] transition">
+      উইথড্র করুন
+    </button>
+  </form>
+
+  <!-- Minimal Divider History List -->
+  <section class="pt-4 pb-4 space-y-2">
+    <h2 class="text-sm font-bold text-ink-900 px-1">সাম্প্রতিক হিস্ট্রি</h2>
+    <div class="divide-y divide-sage-200/70">
+      {% for item in history %}
+      <div class="py-3 px-1 flex items-center justify-between">
+        <div>
+          <p class="en text-sm font-bold text-ink-900">{{ item.method }} <span class="text-ink-400 font-normal">•</span> <span class="num">{{ item.account_number }}</span></p>
+          <p class="text-[11px] font-semibold {{ 'text-brand-green' if item.status == 'paid' else ('text-red-500' if item.status == 'rejected' else 'text-amber-600') }}">
+            {{ 'পেইড' if item.status == 'paid' else ('রিজেক্টেড' if item.status == 'rejected' else 'পেন্ডিং') }}
+          </p>
+        </div>
+        <span class="num text-sm font-extrabold text-ink-900">{{ item.amount|int }} ৳</span>
+      </div>
+      {% else %}
+      <p class="py-6 text-center text-xs text-ink-400">এখনো কোনো উইথড্র রেকর্ড নেই।</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Success Ticket Receipt Modal -->
+  <div id="w-success-modal" class="fixed inset-0 bg-ink-900/45 backdrop-blur-sm z-50 hidden flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-surface rounded-[28px] pt-10 pb-6 px-6 shadow-2xl relative text-center space-y-4">
+      <div class="w-16 h-16 rounded-full bg-brand-green text-white border-4 border-surface shadow-glow flex items-center justify-center absolute -top-8 left-1/2 -translate-x-1/2">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+
+      <div>
+        <p class="text-xs font-bold text-brand-green">চমৎকার!</p>
+        <h3 class="text-xl font-extrabold text-ink-900 mt-0.5">উইথড্র রিকোয়েস্ট সফল</h3>
+        <p class="text-xs text-ink-400 mt-0.5">আপনার পেমেন্ট সামারি নিচে দেওয়া হলো</p>
+      </div>
+
+      <div class="border-t-2 border-dashed border-sage-200 relative my-2">
+        <span class="w-5 h-5 rounded-full bg-ink-900/40 absolute -left-8 -top-2.5"></span>
+        <span class="w-5 h-5 rounded-full bg-ink-900/40 absolute -right-8 -top-2.5"></span>
+      </div>
+
+      <div class="flex items-center justify-between px-1 text-sm">
+        <span class="text-ink-600">মাধ্যম</span>
+        <span id="receipt-dest" class="en font-bold text-ink-900">bKash • 01XXXXXXXXX</span>
+      </div>
+
+      <div class="flex items-center justify-between px-1 text-sm">
+        <span class="text-ink-600">পরিমাণ</span>
+        <span id="receipt-amount" class="num text-xl font-extrabold text-brand-green">370 ৳</span>
+      </div>
+
+      <a href="/app" class="block w-full py-3.5 rounded-pill bg-sage-700 text-white font-bold shadow-glow hover:bg-sage-900 transition">
+        হোমে ফিরে যান
+      </a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const amountInput = document.getElementById('w-amount');
+    const methodInput = document.getElementById('w-method');
+    const logoBtns = document.querySelectorAll('.w-logo-btn');
+
+    // Default 0 smart clear/restore
+    amountInput.addEventListener('focus', () => {
+      if (amountInput.value === '0') amountInput.value = '';
+    });
+    amountInput.addEventListener('blur', () => {
+      if (amountInput.value.trim() === '') amountInput.value = '0';
+    });
+
+    // Preset amount buttons
+    document.querySelectorAll('.amt-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        amountInput.value = btn.getAttribute('data-amt');
+      });
+    });
+
+    // Reliable Logo Selection
+    logoBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        logoBtns.forEach((b) => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+        methodInput.value = btn.getAttribute('data-method');
+      });
+    });
+
+    // Submit Withdraw Form
+    document.getElementById('withdraw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const curRefers = {{ cur_refers }};
+      const amount = Number(amountInput.value);
+      const method = methodInput.value;
+      const number = document.getElementById('w-number').value.trim();
+
+      if (curRefers < 4) {
+        return window.iqToast(`উইথড্র করতে কমপক্ষে 4টি সফল রেফার প্রয়োজন। আরও ${4 - curRefers}টি বাকি।`, 'error');
+      }
+      if (!amount || amount < 370) {
+        return window.iqToast('সর্বনিম্ন উইথড্র 370৳।', 'error');
+      }
+
+      const submitBtn = document.getElementById('w-submit-btn');
+      submitBtn.disabled = true;
+      const oldText = submitBtn.textContent;
+      submitBtn.textContent = 'প্রসেসিং হচ্ছে...';
+
+      try {
+        const res = await fetch('/api/earn/withdraw', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ method, account_number: number, amount })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'ব্যর্থ হয়েছে');
+
+        document.getElementById('receipt-dest').textContent = `${method} • ${number}`;
+        document.getElementById('receipt-amount').textContent = `${amount} ৳`;
+        document.getElementById('w-success-modal').classList.remove('hidden');
+      } catch (err) {
+        window.iqToast(err.message, 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldText;
+      }
+    });
+  });
+</script>
+{% endblock %}
