@@ -36,29 +36,7 @@
     </div>
   </section>
 
-  <!-- Featured Income Way #1: Mining -->
-  <a href="/mining" class="block rounded-card p-4 bg-gradient-to-r from-sage-900 via-sage-700 to-brand-green text-white shadow-glass active:scale-[0.99] transition relative overflow-hidden">
-    <svg class="pointer-events-none absolute -right-6 -bottom-6 w-32 h-32 text-white opacity-10" viewBox="0 0 120 120" fill="currentColor">
-      <circle cx="60" cy="60" r="52"/>
-    </svg>
-    <div class="flex items-center justify-between gap-3 relative z-10">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6 text-white"><use href="/static/svg/icons.svg?v=4#icon-mining"></use></svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-base font-extrabold">মাইনিং স্টেশন</h2>
-            <span class="px-2 py-0.5 rounded-pill bg-white text-sage-900 text-[10px] font-extrabold num">9৳ / 8h</span>
-          </div>
-          <p class="text-xs text-white/80 mt-0.5">ফ্রি ও প্রসেসর আপগ্রেডে নিয়মিত অটো আয়</p>
-        </div>
-      </div>
-      <span class="text-xl font-bold shrink-0">›</span>
-    </div>
-  </a>
-
-  <!-- All Other Earning Ways -->
+  <!-- All Earning Ways (Mining in the Middle, No Highlight) -->
   <section class="space-y-2.5 pb-4">
     <div class="flex items-center justify-between px-1">
       <h2 class="text-base font-bold text-ink-900">আয়ের সকল মাধ্যম</h2>
@@ -70,6 +48,7 @@
       ('মাইক্রো টাস্ক', 'সহজ অনলাইন টাস্ক কমপ্লিট করে আয়', 'ডেইলি টাস্ক', '/tasks', 'icon-task', 'bg-emerald-600'),
       ('জিমেইল সেল (Gmail Sell)', 'ভেরিফাইড জিমেইল বিক্রি করে ইনস্ট্যান্ট টাকা', 'হাই রেট', '/tasks#gmail', 'icon-gmail', 'bg-rose-500'),
       ('এফবি সেল (FB Sell)', 'পুরনো বা মার্কেটিং একাউন্ট সেল করুন', 'ইনস্ট্যান্ট', '/tasks#fb', 'icon-fb', 'bg-blue-600'),
+      ('মাইনিং স্টেশন', 'ফ্রি ও প্রসেসর আপগ্রেডে নিয়মিত আয়', '9৳ / 8h', '/mining', 'icon-mining', 'bg-sage-700'),
       ('ড্রাইভ অফার (Drive Offer)', 'অফার প্যাকেজ বিক্রি করে আকর্ষণীয় কমিশন', 'কমিশন', '/tasks#drive', 'icon-drive', 'bg-teal-600'),
       ('লাকি স্পিন (Spin)', 'প্রতিদিন স্পিন ঘুরিয়ে বোনাস জিতুন', 'ফ্রি বোনাস', '/tasks#spin', 'icon-spin', 'bg-amber-500'),
       ('মিনি গেমস (Games)', 'মজার গেম খেলে পয়েন্ট ও ক্যাশ রিওয়ার্ড', 'রিওয়ার্ড', '/tasks#games', 'icon-games', 'bg-violet-600'),
@@ -85,9 +64,7 @@
             <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#{{ icon_id }}"></use></svg>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <p class="text-sm font-bold text-ink-900 truncate">{{ title }}</p>
-            </div>
+            <p class="text-sm font-bold text-ink-900 truncate">{{ title }}</p>
             <p class="text-[11px] text-ink-600 truncate mt-0.5">{{ desc }}</p>
           </div>
         </div>
