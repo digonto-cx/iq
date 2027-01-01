@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}অ্যাডমিন ড্যাশবোর্ড — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div>
+      <p class="en text-[11px] font-bold text-sage-700 uppercase tracking-wider">Admin Control</p>
+      <h1 class="text-xl font-extrabold text-ink-900">অ্যাডমিন ড্যাশবোর্ড</h1>
+    </div>
+    <a href="/admin/settings" class="px-3.5 py-2 rounded-pill bg-ink-900 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+      সেটিংস
+    </a>
+  </section>
+
+  <!-- Live Stats Grid (English Numeric) -->
+  <section class="grid grid-cols-2 gap-3">
+    <div class="rounded-2xl p-4 bg-gradient-to-br from-sage-900 to-sage-700 text-white shadow-glass col-span-2 flex items-center justify-between">
+      <div>
+        <p class="text-xs text-white/75 font-medium">মোট ইউজার (<span class="en">Total Users</span>)</p>
+        <p class="num text-3xl font-extrabold mt-0.5">{{ stats.total_users }}</p>
+      </div>
+      <div class="text-right">
+        <p class="text-[11px] text-white/75">মোট পেন্ডিং রিভিউ</p>
+        <p class="num text-xl font-extrabold text-amber-300">{{ stats.total_pending }}</p>
+      </div>
+    </div>
+
+    <div class="glass-card p-4 border border-sage-200/80">
+      <p class="text-[11px] font-semibold text-ink-400">আজকের ইউজার (<span class="en">Today</span>)</p>
+      <p class="num text-2xl font-extrabold text-brand-green mt-1">{{ stats.today_users }}</p>
+    </div>
+
+    <div class="glass-card p-4 border border-sage-200/80">
+      <p class="text-[11px] font-semibold text-ink-400">গতকালের ইউজার (<span class="en">Yesterday</span>)</p>
+      <p class="num text-2xl font-extrabold text-ink-900 mt-1">{{ stats.yesterday_users }}</p>
+    </div>
+
+    <div class="glass-card p-4 border border-sage-200/80">
+      <p class="text-[11px] font-semibold text-ink-400">আজকের টাস্ক সাবমিশন</p>
+      <p class="num text-2xl font-extrabold text-sage-700 mt-1">{{ stats.today_task_subs }}</p>
+    </div>
+
+    <div class="glass-card p-4 border border-sage-200/80">
+      <p class="text-[11px] font-semibold text-ink-400">গতকালের টাস্ক সাবমিশন</p>
+      <p class="num text-2xl font-extrabold text-ink-900 mt-1">{{ stats.yesterday_task_subs }}</p>
+    </div>
+  </section>
+
+  <!-- Quick Admin Nav Grid -->
+  <section class="space-y-2.5">
+    <h2 class="text-sm font-extrabold text-ink-900 px-1">কুইক অ্যাডমিন নেভ</h2>
+    <div class="glass-card p-4 border border-sage-200/70">
+      <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
+        {% set anav = [
+          ('টাস্ক', '/admin/task', 'icon-task', 'bg-emerald-600'),
+          ('সেটিংস', '/admin/settings', 'icon-agent', 'bg-ink-900'),
+          ('আপডেট পোস্ট', '/update', 'icon-update', 'bg-amber-500'),
+          ('উইথড্র', '#withdrawals', 'icon-withdraw', 'bg-brand-green'),
+          ('অর্ডার', '#orders', 'icon-mining', 'bg-sage-700'),
+          ('মাইলস্টোন', '#milestones', 'icon-refer', 'bg-indigo-600'),
+          ('লিডারশিপ', '#leadership', 'icon-channel', 'bg-blue-600'),
+          ('মেইন অ্যাপ', '/app', 'icon-history', 'bg-slate-700')
+        ] %}
+        {% for title, href, ic, bg in anav %}
+        <a href="{{ href }}" class="flex flex-col items-center gap-1.5 active:scale-90 transition">
+          <div class="w-11 h-11 rounded-[14px] {{ bg }} text-white shadow-soft flex items-center justify-center">
+            <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#{{ ic }}"></use></svg>
+          </div>
+          <span class="text-[10px] font-bold text-ink-900 leading-tight">{{ title }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Pending Task Submissions Shortcut -->
+  {% if stats.pending_tasks_count > 0 %}
+  <a href="/admin/task" class="rounded-2xl p-4 bg-amber-50 border border-amber-200 flex items-center justify-between active:scale-[0.99] transition">
+    <div>
+      <p class="text-sm font-extrabold text-amber-900"><span class="num">{{ stats.pending_tasks_count }}</span>টি পেন্ডিং টাস্ক প্রুফ আছে</p>
+      <p class="text-xs text-amber-700">রিভিউ করতে টাস্ক ম্যানেজারে যান</p>
+    </div>
+    <span class="font-bold text-amber-900 text-lg">›</span>
+  </a>
+  {% endif %}
+
+  <!-- Pending Withdrawals -->
+  <section id="withdrawals" class="glass-card p-5 space-y-3 border border-sage-200">
+    <h2 class="text-base font-extrabold text-ink-900">পেন্ডিং উইথড্র (<span class="num">{{ pending_withdrawals|length }}</span>)</h2>
+    {% for w in pending_withdrawals %}
+    <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-2 text-xs">
+      <div class="flex items-center justify-between">
+        <p class="font-bold text-ink-900">{{ w.users.full_name if w.users else 'User' }}</p>
+        <span class="num font-extrabold text-sage-700 text-sm">{{ w.amount|int }}৳</span>
+      </div>
+      <p class="en text-ink-600 font-semibold">{{ w.method }} • {{ w.account_number }}</p>
+      <div class="flex gap-2">
+        <button onclick="adminAction('/api/admin/withdrawals/{{ w.id }}/approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold">Mark Paid</button>
+        <button onclick="adminAction('/api/admin/withdrawals/{{ w.id }}/reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold">Reject & Refund</button>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-xs text-ink-400">কোনো পেন্ডিং উইথড্র নেই।</p>
+    {% endfor %}
+  </section>
+
+  <!-- Pending Mining Orders -->
+  <section id="orders" class="glass-card p-5 space-y-3 border border-sage-200">
+    <h2 class="text-base font-extrabold text-ink-900">পেন্ডিং মাইনিং অর্ডার (<span class="num">{{ pending_orders|length }}</span>)</h2>
+    {% for o in pending_orders %}
+    <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-2 text-xs">
+      <p class="font-bold text-ink-900">{{ o.users.full_name if o.users else 'User' }} — <span class="en">{{ o.mining_packages.name if o.mining_packages else '' }}</span> (<span class="num">{{ o.amount|int }}৳</span>)</p>
+      <p class="en text-ink-600">Sender: {{ o.sender_number }} | TrxID: {{ o.trx_id }}</p>
+      <div class="flex gap-2">
+        <button onclick="adminAction('/api/admin/mining-orders/{{ o.id }}/approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold">Approve</button>
+        <button onclick="adminAction('/api/admin/mining-orders/{{ o.id }}/reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold">Reject</button>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-xs text-ink-400">কোনো পেন্ডিং অর্ডার নেই।</p>
+    {% endfor %}
+  </section>
+
+  <!-- Pending Refer Milestones -->
+  <section id="milestones" class="glass-card p-5 space-y-3 border border-sage-200">
+    <h2 class="text-base font-extrabold text-ink-900">রেফার মাইলস্টোন রিভিউ (<span class="num">{{ pending_milestones|length }}</span>)</h2>
+    {% for m in pending_milestones %}
+    <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-2 text-xs">
+      <p class="font-bold text-ink-900">{{ m.users.full_name if m.users else 'User' }} — <span class="num">{{ m.milestone_target }}</span> রেফার (<span class="num">{{ m.bonus_amount|int }}৳</span>)</p>
+      <div class="flex gap-2">
+        <button onclick="adminAction('/api/admin/milestones/{{ m.id }}/approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold">Approve</button>
+        <button onclick="adminAction('/api/admin/milestones/{{ m.id }}/reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold">Reject</button>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-xs text-ink-400">কোনো পেন্ডিং মাইলস্টোন নেই।</p>
+    {% endfor %}
+  </section>
+
+  <!-- Pending Leadership Applications -->
+  <section id="leadership" class="glass-card p-5 space-y-3 border border-sage-200 mb-4">
+    <h2 class="text-base font-extrabold text-ink-900">লিডারশিপ আবেদন (<span class="num">{{ leadership_apps|length }}</span>)</h2>
+    {% for la in leadership_apps %}
+    <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-1.5 text-xs">
+      <p class="font-bold text-sm text-ink-900">{{ la.users.full_name if la.users else 'User' }} <span class="en text-ink-400">({{ la.phone_or_tg }})</span></p>
+      <p class="text-ink-600">অভিজ্ঞতা: {{ la.experience }}</p>
+      {% if la.channel_link %}<p class="en text-sage-700 truncate">Channel: {{ la.channel_link }}</p>{% endif %}
+      {% if la.message %}<p class="text-ink-600">{{ la.message }}</p>{% endif %}
+      <div class="flex gap-2 pt-1">
+        <button onclick="adminAction('/api/admin/leadership/{{ la.id }}/approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold">Approve</button>
+        <button onclick="adminAction('/api/admin/leadership/{{ la.id }}/reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold">Reject</button>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-xs text-ink-400">কোনো পেন্ডিং আবেদন নেই।</p>
+    {% endfor %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function adminAction(url) {
+    const res = await fetch(url, { method: 'POST' });
+    const data = await res.json();
+    window.iqToast(data.message || data.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 650);
+  }
+</script>
+{% endblock %}

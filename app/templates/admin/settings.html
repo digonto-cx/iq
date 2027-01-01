@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}অ্যাডমিন সেটিংস — InspireQ{% endblock %}
+
+{% block content %}
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/admin" class="w-9 h-9 rounded-full bg-surface border border-sage-100 flex items-center justify-center text-ink-900">←</a>
+      <div>
+        <h1 class="text-lg font-extrabold text-ink-900">অ্যাডমিন সেটিংস</h1>
+        <p class="text-[11px] text-ink-400">নোটিশ, ImgBB, Mystery Box, পেমেন্ট ও মাইনিং</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Global Settings + Telegram Auto-Post Config -->
+  <form id="admin-settings-form" class="glass-card p-5 space-y-3 border border-sage-200">
+    <h2 class="text-base font-extrabold text-ink-900">গ্লোবাল নোটিশ, বোনাস ও লিংক</h2>
+    <textarea id="adm-notice" rows="2" class="w-full p-3 rounded-2xl bg-sage-50 border border-sage-200 text-sm">{{ settings.scrolling_notice }}</textarea>
+    <label class="flex items-center gap-2 text-xs font-bold text-ink-900">
+      <input type="checkbox" id="adm-notice-active" {{ 'checked' if settings.notice_active else '' }} class="accent-sage-700" /> স্ক্রোলিং নোটিশ চালু রাখুন
+    </label>
+    <div class="grid grid-cols-3 gap-2">
+      <div><label class="text-[11px] font-bold text-ink-600">নরমাল জয়েন</label><input id="adm-norm" type="number" value="{{ settings.normal_join_bonus }}" class="num w-full p-2 rounded-xl bg-sage-50 border border-sage-200 text-sm" /></div>
+      <div><label class="text-[11px] font-bold text-ink-600">রেফার জয়েন</label><input id="adm-refj" type="number" value="{{ settings.refer_join_bonus }}" class="num w-full p-2 rounded-xl bg-sage-50 border border-sage-200 text-sm" /></div>
+      <div><label class="text-[11px] font-bold text-ink-600">রেফার বোনাস</label><input id="adm-refb" type="number" value="{{ settings.referrer_bonus }}" class="num w-full p-2 rounded-xl bg-sage-50 border border-sage-200 text-sm" /></div>
+    </div>
+    <input id="adm-channel" type="text" value="{{ settings.channel_link or '' }}" placeholder="Channel Link" class="en w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+    <input id="adm-support" type="text" value="{{ settings.support_link or '' }}" placeholder="Support Link" class="en w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+    <input id="adm-video" type="text" value="{{ settings.tutorial_video_url or '' }}" placeholder="Facebook Reel / Video URL" class="en w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+
+    <div class="pt-2 border-t border-sage-100 space-y-2">
+      <p class="text-xs font-extrabold text-sage-900">Telegram Auto-Post Config</p>
+      <input id="adm-tg-token" type="text" value="{{ settings.tg_bot_token or '' }}" placeholder="Telegram Bot Token" class="en w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+      <input id="adm-tg-channel" type="text" value="{{ settings.tg_channel_username or '' }}" placeholder="@channel_username" class="en w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+    </div>
+
+    <button type="submit" class="w-full py-3 rounded-pill bg-ink-900 text-white font-bold text-sm">সেটিংস সেভ করুন</button>
+  </form>
+
+  <!-- 2. ImgBB Multi-Key Load Balancer -->
+  <section class="glass-card p-5 space-y-3 border border-sage-200">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-extrabold text-ink-900">ImgBB Load Balancer</h2>
+      <span class="num px-2.5 py-0.5 rounded-pill bg-sage-100 text-sage-900 text-xs font-bold">{{ imgbb_keys|length }} Keys</span>
+    </div>
+
+    <form id="admin-imgbb-form" class="space-y-2">
+      <input id="imgbb-label" placeholder="লেবেল (যেমন: Key 1)" class="w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+      <input id="imgbb-key" required placeholder="ImgBB API Key পেস্ট করুন" class="en w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+      <button type="submit" class="w-full py-2.5 rounded-pill bg-sage-700 text-white font-bold text-sm">API Key যুক্ত করুন</button>
+    </form>
+
+    <div class="space-y-2">
+      {% for k in imgbb_keys %}
+      <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-xs text-ink-900">{{ k.label }}</span>
+            <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold {{ 'bg-emerald-100 text-emerald-800' if k.is_active else 'bg-red-100 text-red-700' }}">{{ 'ON' if k.is_active else 'OFF' }}</span>
+          </div>
+          <p class="en text-[11px] text-ink-400 truncate">...{{ k.api_key[-6:] }} • Used: <strong class="num text-ink-900">{{ k.usage_count }}</strong> • Fail: <strong class="num text-red-500">{{ k.fail_count }}</strong></p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="adminAction('/api/admin/imgbb-keys/{{ k.id }}/toggle')" class="px-2.5 py-1.5 rounded-lg bg-white border border-sage-200 text-[11px] font-bold">{{ 'বন্ধ' if k.is_active else 'চালু' }}</button>
+          <button onclick="deleteItem('/api/admin/imgbb-keys/{{ k.id }}', 'Key ডিলিট করবেন?')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">✕</button>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-xs text-ink-400 text-center py-2">কোনো ImgBB Key নেই।</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 3. Gold Mystery Box Manager -->
+  <section class="glass-card p-5 space-y-3 border border-amber-200">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-extrabold text-ink-900">Gold Mystery Box</h2>
+      <span class="num px-2.5 py-0.5 rounded-pill bg-amber-100 text-amber-800 text-xs font-bold">{{ mystery_boxes|length }} Codes</span>
+    </div>
+
+    <form id="admin-mystery-form" class="space-y-2">
+      <input id="mb-code" required placeholder="Secret Code (GOLD2025)" class="en uppercase w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="mb-amount" type="number" required placeholder="টাকা (৳)" class="num p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+        <input id="mb-max" type="number" required placeholder="কতজন পাবে" class="num p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-pill bg-amber-500 text-white font-bold text-sm">Gold Box কোড তৈরি করুন</button>
+    </form>
+
+    <div class="space-y-2">
+      {% for b in mystery_boxes %}
+      <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 flex items-center justify-between gap-2">
+        <div>
+          <p class="en font-extrabold text-sm text-ink-900">{{ b.secret_code }} <span class="text-amber-700">({{ b.reward_amount|int }}৳)</span></p>
+          <p class="num text-[11px] text-ink-600">Claimed: <strong>{{ b.claimed_count }}/{{ b.max_winners }}</strong> • {{ 'ON' if b.is_active else 'OFF' }}</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="adminAction('/api/admin/mystery-boxes/{{ b.id }}/toggle')" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-200 text-[11px] font-bold">{{ 'বন্ধ' if b.is_active else 'চালু' }}</button>
+          <button onclick="deleteItem('/api/admin/mystery-boxes/{{ b.id }}', 'কোড ডিলিট করবেন?')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">✕</button>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-xs text-ink-400 text-center py-2">কোনো কোড নেই।</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 4. Payment Methods Manager -->
+  <section class="glass-card p-5 space-y-3 border border-sage-200">
+    <h2 class="text-base font-extrabold text-ink-900">পেমেন্ট মেথড (Checkout)</h2>
+    <form id="admin-pm-form" class="space-y-2">
+      <div class="grid grid-cols-2 gap-2">
+        <input id="pm-name" placeholder="bKash / Nagad" required class="en p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+        <input id="pm-type" value="Personal" placeholder="Personal / Agent" class="en p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+      </div>
+      <input id="pm-num" placeholder="01888888888" required class="num w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+      <input id="pm-notice" placeholder="নোট (খালি রাখলে দেখাবে না)" class="w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm" />
+      <button type="submit" class="w-full py-2.5 rounded-pill bg-sage-700 text-white font-bold text-sm">পেমেন্ট মেথড যোগ করুন</button>
+    </form>
+
+    <div class="space-y-2 pt-1">
+      {% for pm in payment_methods %}
+      <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 flex items-center justify-between gap-2 text-xs">
+        <div>
+          <p class="en font-bold text-ink-900">{{ pm.method_name }} • {{ pm.account_number }} ({{ pm.account_type }})</p>
+          {% if pm.notice %}<p class="text-ink-600">{{ pm.notice }}</p>{% endif %}
+        </div>
+        <button onclick="adminAction('/api/admin/payment-methods/{{ pm.id }}/toggle')" class="shrink-0 px-3 py-1.5 rounded-lg font-bold {{ 'bg-emerald-100 text-emerald-800' if pm.is_active else 'bg-red-100 text-red-700' }}">
+          {{ 'ON' if pm.is_active else 'OFF' }}
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 5. Mining Packages Control -->
+  <section class="glass-card p-5 space-y-3 border border-sage-200 mb-4">
+    <h2 class="text-base font-extrabold text-ink-900">মাইনিং প্যাকেজ কন্ট্রোল</h2>
+    <div class="space-y-3">
+      {% for pkg in packages %}
+      <div class="p-3.5 rounded-2xl bg-sage-50 border border-sage-100 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="en text-sm font-bold text-ink-900">{{ pkg.name }}</p>
+          <label class="flex items-center gap-1.5 text-xs font-bold">
+            <input type="checkbox" id="pkg-active-{{ pkg.id }}" {{ 'checked' if pkg.is_active else '' }} class="accent-sage-700" /> চালু
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div><label class="text-[10px] text-ink-400">Price (৳)</label><input id="pkg-price-{{ pkg.id }}" type="number" value="{{ pkg.price|int }}" class="num w-full p-2 rounded-lg bg-white border border-sage-200" /></div>
+          <div><label class="text-[10px] text-ink-400">Claim (৳)</label><input id="pkg-claim-{{ pkg.id }}" type="number" value="{{ pkg.claim_amount|int }}" class="num w-full p-2 rounded-lg bg-white border border-sage-200" /></div>
+          <div><label class="text-[10px] text-ink-400">Hours</label><input id="pkg-hrs-{{ pkg.id }}" type="number" value="{{ pkg.claim_interval_hours }}" class="num w-full p-2 rounded-lg bg-white border border-sage-200" /></div>
+        </div>
+        <button type="button" onclick="savePkg({{ pkg.id }})" class="w-full py-2 rounded-xl bg-ink-900 text-white text-xs font-bold">আপডেট সেভ</button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function adminAction(url) {
+    const res = await fetch(url, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 550);
+  }
+
+  async function deleteItem(url, confirmMsg) {
+    if (!confirm(confirmMsg)) return;
+    const res = await fetch(url, { method: 'DELETE' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 500);
+  }
+
+  async function savePkg(id) {
+    const res = await fetch('/api/admin/mining-packages/' + id, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        is_active: document.getElementById('pkg-active-' + id).checked,
+        price: Number(document.getElementById('pkg-price-' + id).value),
+        claim_amount: Number(document.getElementById('pkg-claim-' + id).value),
+        claim_interval_hours: Number(document.getElementById('pkg-hrs-' + id).value)
+      })
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+  }
+
+  document.getElementById('admin-settings-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scrolling_notice: document.getElementById('adm-notice').value,
+        notice_active: document.getElementById('adm-notice-active').checked,
+        normal_join_bonus: Number(document.getElementById('adm-norm').value),
+        refer_join_bonus: Number(document.getElementById('adm-refj').value),
+        referrer_bonus: Number(document.getElementById('adm-refb').value),
+        channel_link: document.getElementById('adm-channel').value,
+        support_link: document.getElementById('adm-support').value,
+        tutorial_video_url: document.getElementById('adm-video').value,
+        tg_bot_token: document.getElementById('adm-tg-token').value.trim(),
+        tg_channel_username: document.getElementById('adm-tg-channel').value.trim()
+      })
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+  });
+
+  document.getElementById('admin-imgbb-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/imgbb-keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        label: document.getElementById('imgbb-label').value.trim() || 'ImgBB Key',
+        api_key: document.getElementById('imgbb-key').value.trim()
+      })
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 600);
+  });
+
+  document.getElementById('admin-mystery-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/mystery-boxes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        secret_code: document.getElementById('mb-code').value.trim().toUpperCase(),
+        reward_amount: Number(document.getElementById('mb-amount').value),
+        max_winners: Number(document.getElementById('mb-max').value)
+      })
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 600);
+  });
+
+  document.getElementById('admin-pm-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/payment-methods', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        method_name: document.getElementById('pm-name').value,
+        account_type: document.getElementById('pm-type').value,
+        account_number: document.getElementById('pm-num').value,
+        notice: document.getElementById('pm-notice').value
+      })
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 600);
+  });
+</script>
+{% endblock %}

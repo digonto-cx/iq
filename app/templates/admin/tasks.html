@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}টাস্ক ম্যানেজার — Admin | InspireQ{% endblock %}
+
+{% block content %}
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/admin" class="w-9 h-9 rounded-full bg-surface border border-sage-100 flex items-center justify-center text-ink-900">←</a>
+      <div>
+        <h1 class="text-lg font-extrabold text-ink-900">টাস্ক ম্যানেজার</h1>
+        <p class="text-[11px] text-ink-400">Add, Edit, Delete ও Submission Review</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-sage-100 text-sage-900 text-xs font-bold">{{ tasks|length }} Tasks</span>
+  </section>
+
+  <form id="admin-task-form" class="glass-card p-5 space-y-3 border border-sage-200">
+    <div class="flex items-center justify-between">
+      <h2 id="task-form-heading" class="text-base font-bold text-ink-900">নতুন টাস্ক যোগ করুন</h2>
+      <button type="button" id="task-cancel-edit" class="hidden text-xs font-bold text-red-500">ক্যান্সেল</button>
+    </div>
+
+    <input type="hidden" id="t-id" value="" />
+
+    <div>
+      <label class="block text-xs font-bold text-ink-600 mb-1">Category</label>
+      <select id="t-category" class="en w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm font-semibold outline-none">
+        <option value="website">website</option>
+        <option value="yt">yt (YouTube)</option>
+        <option value="fb">fb (Facebook)</option>
+        <option value="tg">tg (Telegram)</option>
+        <option value="ig">ig (Instagram)</option>
+        <option value="tiktok">tiktok</option>
+      </select>
+    </div>
+
+    <div id="autofill-bar" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-xs">
+      <span class="text-amber-900 truncate">সাজেশন: <strong id="autofill-title"></strong></span>
+      <button type="button" id="autofill-apply-btn" class="shrink-0 px-3 py-1 rounded-lg bg-amber-500 text-white font-bold">
+        Autofill
+      </button>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-ink-600 mb-1">Title</label>
+      <input id="t-title" required placeholder="যেমন: YouTube চ্যানেল সাবস্ক্রাইব করুন" class="w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm outline-none" />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-ink-600 mb-1">Description (কিভাবে করবেন?)</label>
+      <textarea id="t-desc" rows="3" required placeholder="ধাপে ধাপে নির্দেশনা লিখুন..." class="w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm outline-none"></textarea>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2">
+      <div class="col-span-1">
+        <label class="block text-xs font-bold text-ink-600 mb-1">Rate (৳)</label>
+        <input id="t-rate" type="number" step="0.5" required placeholder="5" class="num w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm outline-none" />
+      </div>
+      <div class="col-span-2">
+        <label class="block text-xs font-bold text-ink-600 mb-1">Link</label>
+        <input id="t-link" type="url" required placeholder="https://..." class="en w-full p-2.5 rounded-xl bg-sage-50 border border-sage-200 text-sm outline-none" />
+      </div>
+    </div>
+
+    <button type="submit" id="t-submit-btn" class="w-full py-3 rounded-pill bg-sage-700 text-white font-bold text-sm shadow-glow">
+      টাস্ক সেভ করুন
+    </button>
+  </form>
+
+  <section class="glass-card p-5 space-y-3 border border-sage-200">
+    <h2 class="text-base font-bold text-ink-900">পেন্ডিং প্রুফ রিভিউ (<span class="num">{{ pending_subs|length }}</span>)</h2>
+    {% for s in pending_subs %}
+    <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-2 text-xs">
+      <div class="flex items-center justify-between">
+        <p class="font-bold text-ink-900">{{ s.users.full_name if s.users else 'User' }} • {{ s.tasks.title if s.tasks else 'Task' }}</p>
+        <span class="num font-extrabold text-brand-green">+{{ s.reward_amount|int }}৳</span>
+      </div>
+      {% if s.proof_url %}
+      <a href="{{ s.proof_url }}" target="_blank" class="block">
+        <img src="{{ s.proof_url }}" alt="Proof" class="w-full max-h-40 object-cover rounded-xl border border-sage-200" />
+      </a>
+      {% else %}
+      <p class="text-[11px] text-amber-700 font-semibold">Fallback Submit (ImgBB unavailable)</p>
+      {% endif %}
+      <div class="flex gap-2">
+        <button onclick="reviewSub('{{ s.id }}', 'approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold">Approve</button>
+        <button onclick="reviewSub('{{ s.id }}', 'reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold">Reject</button>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-xs text-ink-400">কোনো পেন্ডিং সাবমিশন নেই।</p>
+    {% endfor %}
+  </section>
+
+  <section class="space-y-2.5 pb-4">
+    <h2 class="text-base font-bold text-ink-900 px-1">সব টাস্ক তালিকা</h2>
+    {% for t in tasks %}
+    <div class="glass-card p-4 space-y-2 border border-sage-200/70">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="en px-2 py-0.5 rounded-pill bg-sage-100 text-sage-900 text-[10px] font-bold uppercase">{{ t.category }}</span>
+            <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold {{ 'bg-emerald-100 text-emerald-800' if t.is_active else 'bg-red-100 text-red-700' }}">{{ 'ON' if t.is_active else 'OFF' }}</span>
+          </div>
+          <p class="text-sm font-bold text-ink-900 mt-1">{{ t.title }}</p>
+          <p class="num text-xs font-extrabold text-brand-green">{{ t.rate|int }}৳</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" class="edit-task-btn px-2.5 py-1.5 rounded-lg bg-sage-100 text-sage-900 text-[11px] font-bold"
+            data-id="{{ t.id }}"
+            data-title="{{ t.title }}"
+            data-category="{{ t.category }}"
+            data-desc="{{ t.description }}"
+            data-rate="{{ t.rate }}"
+            data-link="{{ t.task_link }}">Edit</button>
+          <button type="button" onclick="toggleTask({{ t.id }})" class="px-2.5 py-1.5 rounded-lg bg-white border border-sage-200 text-[11px] font-bold">{{ 'বন্ধ' if t.is_active else 'চালু' }}</button>
+          <button type="button" onclick="deleteTask({{ t.id }})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">✕</button>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="glass-card p-6 text-center text-xs text-ink-400">এখনো কোনো টাস্ক তৈরি করা হয়নি।</div>
+    {% endfor %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const suggestions = {{ cat_suggestions|tojson }};
+  const catSel = document.getElementById('t-category');
+  const afBar = document.getElementById('autofill-bar');
+  const afTitle = document.getElementById('autofill-title');
+  const afBtn = document.getElementById('autofill-apply-btn');
+
+  function updateSuggestion() {
+    if (document.getElementById('t-id').value) {
+      afBar.classList.add('hidden');
+      return;
+    }
+    const cat = catSel.value;
+    const s = suggestions[cat];
+    if (s) {
+      afTitle.textContent = s.title;
+      afBar.classList.remove('hidden');
+    } else {
+      afBar.classList.add('hidden');
+    }
+  }
+
+  catSel.addEventListener('change', updateSuggestion);
+  afBtn.addEventListener('click', () => {
+    const s = suggestions[catSel.value];
+    if (!s) return;
+    document.getElementById('t-title').value = s.title;
+    document.getElementById('t-desc').value = s.description;
+    window.iqToast('আগের Title ও Description Autofill হয়েছে!', 'success');
+  });
+  updateSuggestion();
+
+  document.querySelectorAll('.edit-task-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById('t-id').value = btn.dataset.id;
+      document.getElementById('t-category').value = btn.dataset.category;
+      document.getElementById('t-title').value = btn.dataset.title;
+      document.getElementById('t-desc').value = btn.dataset.desc;
+      document.getElementById('t-rate').value = btn.dataset.rate;
+      document.getElementById('t-link').value = btn.dataset.link;
+      document.getElementById('task-form-heading').textContent = 'টাস্ক এডিট করুন';
+      document.getElementById('t-submit-btn').textContent = 'আপডেট করুন';
+      document.getElementById('task-cancel-edit').classList.remove('hidden');
+      afBar.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  document.getElementById('task-cancel-edit').addEventListener('click', () => {
+    document.getElementById('t-id').value = '';
+    document.getElementById('admin-task-form').reset();
+    document.getElementById('task-form-heading').textContent = 'নতুন টাস্ক যোগ করুন';
+    document.getElementById('t-submit-btn').textContent = 'টাস্ক সেভ করুন';
+    document.getElementById('task-cancel-edit').classList.add('hidden');
+    updateSuggestion();
+  });
+
+  document.getElementById('admin-task-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('t-id').value;
+    const payload = {
+      category: document.getElementById('t-category').value,
+      title: document.getElementById('t-title').value.trim(),
+      description: document.getElementById('t-desc').value.trim(),
+      rate: Number(document.getElementById('t-rate').value),
+      task_link: document.getElementById('t-link').value.trim()
+    };
+    const url = id ? `/api/admin/tasks/${id}` : '/api/admin/tasks';
+    const method = id ? 'PUT' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 600);
+  });
+
+  async function toggleTask(id) {
+    const res = await fetch(`/api/admin/tasks/${id}/toggle`, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 500);
+  }
+
+  async function deleteTask(id) {
+    if (!confirm('এই টাস্কটি ডিলিট করবেন?')) return;
+    const res = await fetch(`/api/admin/tasks/${id}`, { method: 'DELETE' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 500);
+  }
+
+  async function reviewSub(subId, action) {
+    const res = await fetch(`/api/admin/task-submissions/${subId}/${action}`, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 600);
+  }
+</script>
+{% endblock %}
