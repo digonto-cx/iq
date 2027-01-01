@@ -566,3 +566,18 @@ async def review_fb_submission(fb_id: str, action: str, admin: dict = Depends(re
     else:
         db.table("fb_submissions").update({"status": "rejected", "reviewed_at": now}).eq("id", fb_id).execute()
         return {"ok": True, "message": "FB আইডি রিজেক্ট হয়েছে।"}
+
+
+class MiningMasterUpdate(BaseModel):
+    mining_buy_enabled: bool
+    mining_buy_notice: str = ""
+
+
+@router.post("/mining-master")
+async def update_mining_master(payload: MiningMasterUpdate, admin: dict = Depends(require_admin)):
+    get_db().table("app_settings").update({
+        "mining_buy_enabled": bool(payload.mining_buy_enabled),
+        "mining_buy_notice": payload.mining_buy_notice.strip()
+    }).eq("id", 1).execute()
+    state_lbl = "চালু" if payload.mining_buy_enabled else "বন্ধ"
+    return {"ok": True, "message": f"মাইনিং ক্রয় মাস্টার সুইচ {state_lbl} করা হয়েছে!"}

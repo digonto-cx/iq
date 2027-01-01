@@ -87,6 +87,12 @@ async def claim_mining(plan_id: str, user: dict = Depends(require_user)):
 async def purchase_mining_package(payload: CheckoutRequest, user: dict = Depends(require_user)):
     db = get_db()
 
+    cfg_res = db.table("app_settings").select("mining_buy_enabled, mining_buy_notice").eq("id", 1).limit(1).execute()
+    cfg = cfg_res.data[0] if cfg_res.data else {}
+    if not cfg.get("mining_buy_enabled", True):
+        notice = (cfg.get("mining_buy_notice") or "নতুন মাইনিং প্যাকেজ ক্রয় সাময়িকভাবে বন্ধ আছে।").strip()
+        raise HTTPException(status_code=403, detail=notice)
+
     pkg_res = (
         db.table("mining_packages")
         .select("*")

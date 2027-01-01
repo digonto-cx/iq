@@ -141,6 +141,7 @@ async def mining_page(request: Request):
     return templates.TemplateResponse("app/mining.html", {
         "request": request,
         "user": user,
+        "settings": _get_settings(db),
         "packages": packages,
         "active_by_pkg": active_by_pkg,
         "payment_methods": payment_methods

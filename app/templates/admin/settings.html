@@ -12,6 +12,25 @@
     </div>
   </section>
 
+    <!-- 0. Mining Purchase Master Switch -->
+  <form id="admin-mining-master-form" class="glass-card p-5 space-y-3 border-2 border-sage-700/30">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-extrabold text-ink-900">মাইনিং ক্রয় মাস্টার সুইচ</h2>
+      <span class="px-2.5 py-0.5 rounded-pill text-[10px] font-extrabold {{ 'bg-emerald-100 text-emerald-800' if settings.mining_buy_enabled else 'bg-red-100 text-red-700' }}">
+        {{ 'ON' if settings.mining_buy_enabled else 'OFF' }}
+      </span>
+    </div>
+    <label class="flex items-center gap-2.5 text-sm font-bold text-ink-900 cursor-pointer">
+      <input type="checkbox" id="mm-enabled" {{ 'checked' if settings.mining_buy_enabled else '' }} class="w-4 h-4 accent-sage-700" />
+      <span>ইউজারদের মাইনিং প্যাকেজ ক্রয় চালু রাখুন</span>
+    </label>
+    <div>
+      <label class="block text-[11px] font-bold text-ink-600 mb-1">বন্ধ থাকলে যে নোটিশ দেখাবে:</label>
+      <textarea id="mm-notice" rows="2" class="w-full p-3 rounded-2xl bg-sage-50 border border-sage-200 text-sm" placeholder="যেমন: আপগ্রেডের কাজের জন্য মাইনিং ক্রয় সাময়িকভাবে বন্ধ আছে।">{{ settings.mining_buy_notice or '' }}</textarea>
+    </div>
+    <button type="submit" class="w-full py-3 rounded-pill bg-sage-700 text-white font-bold text-sm shadow-glow">মাস্টার সুইচ সেভ করুন</button>
+  </form>
+
   <!-- 1. Global Settings + Telegram Auto-Post Config -->
   <form id="admin-settings-form" class="glass-card p-5 space-y-3 border border-sage-200">
     <h2 class="text-base font-extrabold text-ink-900">গ্লোবাল নোটিশ, বোনাস ও লিংক</h2>
@@ -258,5 +277,21 @@
     window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
     if (res.ok) setTimeout(() => location.reload(), 600);
   });
+
+  document.getElementById('admin-mining-master-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/mining-master', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mining_buy_enabled: document.getElementById('mm-enabled').checked,
+        mining_buy_notice: document.getElementById('mm-notice').value.trim()
+      })
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 600);
+  });
+
 </script>
 {% endblock %}

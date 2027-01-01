@@ -33,6 +33,19 @@
     </div>
   </section>
 
+    {% set buy_enabled = settings.mining_buy_enabled if (settings is defined and settings and settings.mining_buy_enabled is not none) else true %}
+  {% set buy_notice = (settings.mining_buy_notice if (settings is defined and settings and settings.mining_buy_notice) else 'নতুন মাইনিং প্যাকেজ ক্রয় সাময়িকভাবে বন্ধ আছে।')|trim %}
+
+  {% if not buy_enabled %}
+  <div class="rounded-2xl p-4 bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed flex items-start gap-2.5 shadow-sm">
+    <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5 shrink-0"></i>
+    <div>
+      <p class="font-extrabold text-sm">মাইনিং ক্রয় সাময়িকভাবে বন্ধ</p>
+      <p class="mt-0.5">{{ buy_notice }}</p>
+    </div>
+  </div>
+  {% endif %}
+
   <!-- About Mining Transparency CTA -->
   <a href="/mining_about" class="rounded-2xl px-4 py-3 bg-surface/90 border border-sage-200 shadow-soft flex items-center justify-between gap-3 active:scale-[0.99] transition">
     <div class="min-w-0">
@@ -190,10 +203,17 @@
           </button>
         </div>
         {% else %}
+        {% if buy_enabled %}
         <button onclick="openMiningCheckout({{ pkg.id }}, '{{ pkg.name }}', {{ pkg.price|int }})"
           class="w-full mt-2 py-3.5 rounded-pill bg-gradient-to-b from-[#2B3038] to-[#111827] text-white font-semibold shadow-lg hover:opacity-95 active:scale-[0.99] transition">
           প্যাকেজ কিনুন — <span class="num">{{ pkg.price|int }}৳</span>
         </button>
+        {% else %}
+        <button type="button" onclick="window.iqToast(this.dataset.notice, 'error')" data-notice="{{ buy_notice }}"
+          class="w-full mt-2 py-3.5 rounded-pill bg-slate-300 text-slate-600 font-bold cursor-not-allowed">
+          ক্রয় সাময়িকভাবে বন্ধ
+        </button>
+        {% endif %}
         {% endif %}
       </div>
     </div>
