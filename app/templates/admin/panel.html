@@ -8,14 +8,15 @@
       <p class="en text-[11px] font-bold text-sage-700 uppercase tracking-wider">Admin Control</p>
       <h1 class="text-xl font-extrabold text-ink-900">অ্যাডমিন ড্যাশবোর্ড</h1>
     </div>
-    <a href="/admin/settings" class="px-3.5 py-2 rounded-pill bg-ink-900 text-white text-xs font-bold shadow-sm active:scale-95 transition">
-      সেটিংস
+    <a href="/admin/settings" class="px-3.5 py-2 rounded-pill bg-ink-900 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+      <i class="fa-solid fa-sliders text-[11px]"></i>
+      <span>সেটিংস</span>
     </a>
   </section>
 
-  <!-- Live Stats Grid (English Numeric) -->
+  <!-- Live Stats Grid -->
   <section class="grid grid-cols-2 gap-3">
-    <div class="rounded-2xl p-4 bg-gradient-to-br from-sage-900 to-sage-700 text-white shadow-glass col-span-2 flex items-center justify-between">
+    <div style="background: linear-gradient(135deg,#0B4F3C,#128564);" class="rounded-2xl p-4 text-white shadow-glass col-span-2 flex items-center justify-between">
       <div>
         <p class="text-xs text-white/75 font-medium">মোট ইউজার (<span class="en">Total Users</span>)</p>
         <p class="num text-3xl font-extrabold mt-0.5">{{ stats.total_users }}</p>
@@ -27,12 +28,12 @@
     </div>
 
     <div class="glass-card p-4 border border-sage-200/80">
-      <p class="text-[11px] font-semibold text-ink-400">আজকের ইউজার (<span class="en">Today</span>)</p>
+      <p class="text-[11px] font-semibold text-ink-400">আজকের ইউজার</p>
       <p class="num text-2xl font-extrabold text-brand-green mt-1">{{ stats.today_users }}</p>
     </div>
 
     <div class="glass-card p-4 border border-sage-200/80">
-      <p class="text-[11px] font-semibold text-ink-400">গতকালের ইউজার (<span class="en">Yesterday</span>)</p>
+      <p class="text-[11px] font-semibold text-ink-400">গতকালের ইউজার</p>
       <p class="num text-2xl font-extrabold text-ink-900 mt-1">{{ stats.yesterday_users }}</p>
     </div>
 
@@ -47,25 +48,25 @@
     </div>
   </section>
 
-  <!-- Quick Admin Nav Grid -->
+  <!-- Quick Admin Nav Grid (Vivid FA 6 Icons -> Dedicated Pages) -->
   <section class="space-y-2.5">
     <h2 class="text-sm font-extrabold text-ink-900 px-1">কুইক অ্যাডমিন নেভ</h2>
     <div class="glass-card p-4 border border-sage-200/70">
       <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
         {% set anav = [
-          ('টাস্ক', '/admin/task', 'icon-task', 'bg-emerald-600'),
-          ('সেটিংস', '/admin/settings', 'icon-agent', 'bg-ink-900'),
-          ('সাবমিশন', '/admin/submiton', 'icon-update', 'bg-amber-500'),
-          ('উইথড্র', '/admin/withdraw', 'icon-withdraw', 'bg-brand-green'),
-          ('রেফার', '/admin/reffer', 'icon-refer', 'bg-indigo-600'),
-          ('ইউজার', '/admin/user', 'icon-refer', 'bg-indigo-600'),
-          ('FB সেল', '/admin/fb', 'icon-fb', 'bg-blue-600'),
-          ('লিডারশিপ', '/admin/leader', 'icon-agent', 'bg-slate-700')
+          ('ইউজার',    '/admin/user',     'fa-solid fa-users',               'linear-gradient(135deg,#4F46E5,#6366F1)'),
+          ('টাস্ক',     '/admin/task',     'fa-solid fa-clipboard-list',      'linear-gradient(135deg,#059669,#10B981)'),
+          ('সাবমিশন',  '/admin/submiton', 'fa-solid fa-check-double',        'linear-gradient(135deg,#D97706,#F59E0B)'),
+          ('উইথড্র',    '/admin/withdraw', 'fa-solid fa-money-bill-transfer', 'linear-gradient(135deg,#128564,#10B981)'),
+          ('রেফার',    '/admin/reffer',   'fa-solid fa-user-plus',           'linear-gradient(135deg,#7C3AED,#8B5CF6)'),
+          ('লিডারশিপ', '/admin/leader',   'fa-solid fa-shield-halved',       'linear-gradient(135deg,#0F172A,#334155)'),
+          ('FB সেল',   '/admin/fb',       'fa-brands fa-facebook-f',         'linear-gradient(135deg,#1D4ED8,#3B82F6)'),
+          ('সেটিংস',   '/admin/settings', 'fa-solid fa-sliders',             'linear-gradient(135deg,#111827,#374151)')
         ] %}
-        {% for title, href, ic, bg in anav %}
+        {% for title, href, fa, bg in anav %}
         <a href="{{ href }}" class="flex flex-col items-center gap-1.5 active:scale-90 transition">
-          <div class="w-11 h-11 rounded-[14px] {{ bg }} text-white shadow-soft flex items-center justify-center">
-            <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#{{ ic }}"></use></svg>
+          <div style="background: {{ bg }}; color: #FFFFFF;" class="w-11 h-11 rounded-[14px] shadow-soft flex items-center justify-center">
+            <i class="{{ fa }} text-base"></i>
           </div>
           <span class="text-[10px] font-bold text-ink-900 leading-tight">{{ title }}</span>
         </a>
@@ -74,39 +75,43 @@
     </div>
   </section>
 
-  <!-- Pending Task Submissions Shortcut -->
-  {% if stats.pending_tasks_count > 0 %}
-  <a href="/admin/submiton" class="rounded-2xl p-4 bg-amber-50 border border-amber-200 flex items-center justify-between active:scale-[0.99] transition">
-    <div>
-      <p class="text-sm font-extrabold text-amber-900"><span class="num">{{ stats.pending_tasks_count }}</span>টি পেন্ডিং টাস্ক প্রুফ আছে</p>
-      <p class="text-xs text-amber-700">রিভিউ করতে টাস্ক ম্যানেজারে যান</p>
-    </div>
-    <span class="font-bold text-amber-900 text-lg">›</span>
-  </a>
-  {% endif %}
+  <!-- Compact Pending Queue Links (Redirects to dedicated page) -->
+  <section class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/70">
+    <a href="/admin/submiton" class="p-3.5 flex items-center justify-between hover:bg-sage-50 transition">
+      <span class="text-sm font-bold text-ink-900">পেন্ডিং টাস্ক সাবমিশন</span>
+      <span class="flex items-center gap-2">
+        <span class="num px-2.5 py-0.5 rounded-pill text-xs font-extrabold {{ 'bg-amber-100 text-amber-800' if stats.pending_tasks_count > 0 else 'bg-sage-100 text-ink-600' }}">{{ stats.pending_tasks_count }}</span>
+        <i class="fa-solid fa-chevron-right text-[10px] text-ink-400"></i>
+      </span>
+    </a>
 
-  <!-- Pending Withdrawals -->
-  <section id="withdrawals" class="glass-card p-5 space-y-3 border border-sage-200">
-    <h2 class="text-base font-extrabold text-ink-900">পেন্ডিং উইথড্র (<span class="num">{{ pending_withdrawals|length }}</span>)</h2>
-    {% for w in pending_withdrawals %}
-    <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-2 text-xs">
-      <div class="flex items-center justify-between">
-        <p class="font-bold text-ink-900">{{ w.users.full_name if w.users else 'User' }}</p>
-        <span class="num font-extrabold text-sage-700 text-sm">{{ w.amount|int }}৳</span>
-      </div>
-      <p class="en text-ink-600 font-semibold">{{ w.method }} • {{ w.account_number }}</p>
-      <div class="flex gap-2">
-        <button onclick="adminAction('/api/admin/withdrawals/{{ w.id }}/approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold">Mark Paid</button>
-        <button onclick="adminAction('/api/admin/withdrawals/{{ w.id }}/reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold">Reject & Refund</button>
-      </div>
-    </div>
-    {% else %}
-    <p class="text-xs text-ink-400">কোনো পেন্ডিং উইথড্র নেই।</p>
-    {% endfor %}
+    <a href="/admin/withdraw" class="p-3.5 flex items-center justify-between hover:bg-sage-50 transition">
+      <span class="text-sm font-bold text-ink-900">পেন্ডিং উইথড্র</span>
+      <span class="flex items-center gap-2">
+        <span class="num px-2.5 py-0.5 rounded-pill text-xs font-extrabold {{ 'bg-amber-100 text-amber-800' if pending_withdrawals|length > 0 else 'bg-sage-100 text-ink-600' }}">{{ pending_withdrawals|length }}</span>
+        <i class="fa-solid fa-chevron-right text-[10px] text-ink-400"></i>
+      </span>
+    </a>
+
+    <a href="/admin/reffer" class="p-3.5 flex items-center justify-between hover:bg-sage-50 transition">
+      <span class="text-sm font-bold text-ink-900">পেন্ডিং রেফার মাইলস্টোন</span>
+      <span class="flex items-center gap-2">
+        <span class="num px-2.5 py-0.5 rounded-pill text-xs font-extrabold {{ 'bg-amber-100 text-amber-800' if pending_milestones|length > 0 else 'bg-sage-100 text-ink-600' }}">{{ pending_milestones|length }}</span>
+        <i class="fa-solid fa-chevron-right text-[10px] text-ink-400"></i>
+      </span>
+    </a>
+
+    <a href="/admin/leader" class="p-3.5 flex items-center justify-between hover:bg-sage-50 transition">
+      <span class="text-sm font-bold text-ink-900">পেন্ডিং লিডারশিপ আবেদন</span>
+      <span class="flex items-center gap-2">
+        <span class="num px-2.5 py-0.5 rounded-pill text-xs font-extrabold {{ 'bg-amber-100 text-amber-800' if leadership_apps|length > 0 else 'bg-sage-100 text-ink-600' }}">{{ leadership_apps|length }}</span>
+        <i class="fa-solid fa-chevron-right text-[10px] text-ink-400"></i>
+      </span>
+    </a>
   </section>
 
   <!-- Pending Mining Orders -->
-  <section id="orders" class="glass-card p-5 space-y-3 border border-sage-200">
+  <section id="orders" class="glass-card p-5 space-y-3 border border-sage-200 mb-4">
     <h2 class="text-base font-extrabold text-ink-900">পেন্ডিং মাইনিং অর্ডার (<span class="num">{{ pending_orders|length }}</span>)</h2>
     {% for o in pending_orders %}
     <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-2 text-xs">
@@ -118,42 +123,7 @@
       </div>
     </div>
     {% else %}
-    <p class="text-xs text-ink-400">কোনো পেন্ডিং অর্ডার নেই।</p>
-    {% endfor %}
-  </section>
-
-  <!-- Pending Refer Milestones -->
-  <section id="milestones" class="glass-card p-5 space-y-3 border border-sage-200">
-    <h2 class="text-base font-extrabold text-ink-900">রেফার মাইলস্টোন রিভিউ (<span class="num">{{ pending_milestones|length }}</span>)</h2>
-    {% for m in pending_milestones %}
-    <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-2 text-xs">
-      <p class="font-bold text-ink-900">{{ m.users.full_name if m.users else 'User' }} — <span class="num">{{ m.milestone_target }}</span> রেফার (<span class="num">{{ m.bonus_amount|int }}৳</span>)</p>
-      <div class="flex gap-2">
-        <button onclick="adminAction('/api/admin/milestones/{{ m.id }}/approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold">Approve</button>
-        <button onclick="adminAction('/api/admin/milestones/{{ m.id }}/reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold">Reject</button>
-      </div>
-    </div>
-    {% else %}
-    <p class="text-xs text-ink-400">কোনো পেন্ডিং মাইলস্টোন নেই।</p>
-    {% endfor %}
-  </section>
-
-  <!-- Pending Leadership Applications -->
-  <section id="leadership" class="glass-card p-5 space-y-3 border border-sage-200 mb-4">
-    <h2 class="text-base font-extrabold text-ink-900">লিডারশিপ আবেদন (<span class="num">{{ leadership_apps|length }}</span>)</h2>
-    {% for la in leadership_apps %}
-    <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-1.5 text-xs">
-      <p class="font-bold text-sm text-ink-900">{{ la.users.full_name if la.users else 'User' }} <span class="en text-ink-400">({{ la.phone_or_tg }})</span></p>
-      <p class="text-ink-600">অভিজ্ঞতা: {{ la.experience }}</p>
-      {% if la.channel_link %}<p class="en text-sage-700 truncate">Channel: {{ la.channel_link }}</p>{% endif %}
-      {% if la.message %}<p class="text-ink-600">{{ la.message }}</p>{% endif %}
-      <div class="flex gap-2 pt-1">
-        <button onclick="adminAction('/api/admin/leadership/{{ la.id }}/approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold">Approve</button>
-        <button onclick="adminAction('/api/admin/leadership/{{ la.id }}/reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold">Reject</button>
-      </div>
-    </div>
-    {% else %}
-    <p class="text-xs text-ink-400">কোনো পেন্ডিং আবেদন নেই।</p>
+    <p class="text-xs text-ink-400">কোনো পেন্ডিং মাইনিং অর্ডার নেই।</p>
     {% endfor %}
   </section>
 {% endblock %}
