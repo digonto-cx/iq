@@ -1,111 +1,63 @@
-{% extends "base.html" %}
-{% block title %}ভিডিও টিউটোরিয়াল — InspireQ{% endblock %}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <title>টিউটোরিয়াল ভিডিও — InspireQ</title>
+  <link rel="icon" type="image/svg+xml" href="/static/svg/logo-iq.svg" />
+  <link rel="stylesheet" href="/static/css/output.css" />
+</head>
+<body class="bg-black min-h-screen flex flex-col items-center justify-between overflow-hidden">
 
-{% block content %}
   {% set raw_url = (settings.tutorial_video_url if settings and settings.tutorial_video_url else '')|trim %}
   {% set dummy_fb_reel = 'https://www.facebook.com/reel/1234567890123456' %}
   {% set target_url = raw_url if raw_url else dummy_fb_reel %}
 
-  <!-- Header -->
-  <section class="flex items-center justify-between pt-1">
-    <div class="flex items-center gap-2.5">
-      <a href="/app" class="w-9 h-9 rounded-full bg-surface/90 border border-sage-100 flex items-center justify-center text-ink-900">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-        </svg>
-      </a>
-      <div>
-        <h1 class="text-xl font-extrabold text-ink-900 leading-tight">কাজের টিউটোরিয়াল</h1>
-        <p class="text-[11px] text-ink-600">সম্পূর্ণ ভিডিও গাইড দেখে আয় শুরু করুন</p>
-      </div>
-    </div>
-    <span class="en px-2.5 py-1 rounded-pill bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-extrabold">
-      FB REEL
-    </span>
-  </section>
-
-  <!-- Designful 9:16 Facebook Reel Frame -->
-  <section class="rounded-[28px] p-5 bg-gradient-to-b from-white via-[#F1FAF6] to-[#DCF0E7] border border-white shadow-glass relative overflow-hidden space-y-4">
-    <!-- Subtle Ambient Shapes -->
-    <svg class="pointer-events-none absolute -top-6 -right-6 w-40 h-40 text-sage-300/35" viewBox="0 0 160 160" fill="none">
-      <circle cx="95" cy="60" r="54" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <!-- Floating Back Button Only -->
+  <a href="/app" aria-label="Back"
+    class="fixed top-4 left-4 z-30 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center active:scale-90 transition">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
     </svg>
+  </a>
 
-    <div class="relative z-10 mx-auto max-w-[290px]">
-      <!-- Phone-style Vertical Reel Bezel -->
-      <div class="rounded-[26px] p-1.5 bg-gradient-to-br from-sage-700 via-ink-900 to-brand-green shadow-2xl">
-        <div class="relative aspect-[9/16] w-full rounded-[22px] overflow-hidden bg-ink-900">
-          <iframe
-            id="fb-reel-iframe"
-            data-raw-url="{{ target_url }}"
-            class="w-full h-full border-0"
-            scrolling="no"
-            frameborder="0"
-            allowfullscreen="true"
-            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
-          </iframe>
+  <!-- Full-Screen 90vh Reel Player (No Card, No Extra Bezel) -->
+  <div class="w-full max-w-md h-[90vh] relative bg-black flex items-center justify-center">
+    <iframe
+      id="fb-reel-iframe"
+      data-raw-url="{{ target_url }}"
+      class="w-full h-full border-0"
+      scrolling="no"
+      frameborder="0"
+      allowfullscreen="true"
+      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
+    </iframe>
+  </div>
 
-          <!-- Top Pill Overlay -->
-          <div class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-pill bg-black/50 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-brand-green animate-pulse"></span>
-            <span>InspireQ Guide</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Open in Facebook Button -->
-    <div class="relative z-10 flex items-center justify-center gap-2.5">
-      <a href="{{ target_url }}" target="_blank" rel="noopener"
-        class="px-5 py-2.5 rounded-pill bg-[#1877F2] text-white text-xs font-bold shadow-sm flex items-center gap-2 active:scale-95 transition">
-        <svg class="w-4 h-4"><use href="/static/svg/icons.svg?v=4#icon-fb"></use></svg>
-        <span>ফেসবুকে দেখুন ↗</span>
-      </a>
-    </div>
-  </section>
-
-  <!-- 3 Quick Steps Summary -->
-  <section class="glass-card p-4 space-y-3 border border-sage-200/70">
-    <h2 class="text-sm font-extrabold text-ink-900">সংক্ষিপ্ত ৩টি ধাপ</h2>
-    <div class="space-y-2.5 text-xs text-ink-600">
-      <div class="flex items-center gap-3">
-        <span class="num w-7 h-7 rounded-xl bg-sage-100 text-sage-900 font-extrabold flex items-center justify-center shrink-0">01</span>
-        <span>প্রতিদিন <strong class="num text-ink-900">8</strong> ঘণ্টা পরপর ফ্রি মাইনিং ক্লেইম করুন।</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <span class="num w-7 h-7 rounded-xl bg-sage-100 text-sage-900 font-extrabold flex items-center justify-center shrink-0">02</span>
-        <span>টাস্ক, স্পিন ও বন্ধুদের রেফার করে ব্যালেন্স বাড়ান।</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <span class="num w-7 h-7 rounded-xl bg-sage-700 text-white font-extrabold flex items-center justify-center shrink-0">03</span>
-        <span><strong class="num text-ink-900">370৳</strong> হলেই <span class="en font-semibold">bKash/Nagad</span>-এ উইথড্র নিন।</span>
-      </div>
-    </div>
-  </section>
-
-  <div class="pb-4">
-    <a href="/income" class="block w-full py-3.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white text-center text-sm font-bold shadow-glow active:scale-[0.99] transition">
-      এখনই কাজ শুরু করুন →
+  <!-- Minimal Bottom Bar (10vh) -->
+  <div class="w-full max-w-md h-[10vh] px-5 flex items-center justify-between">
+    <span class="text-white/75 text-xs font-semibold">কাজের ভিডিও টিউটোরিয়াল</span>
+    <a href="/income" class="px-5 py-2.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white text-xs font-bold shadow-glow active:scale-95 transition">
+      কাজ শুরু করুন →
     </a>
   </div>
-{% endblock %}
 
-{% block scripts %}
-<script>
-  (function () {
-    const iframe = document.getElementById('fb-reel-iframe');
-    if (!iframe) return;
-    const raw = (iframe.getAttribute('data-raw-url') || '').trim();
-    if (!raw) return;
+  <script>
+    (function () {
+      const iframe = document.getElementById('fb-reel-iframe');
+      if (!iframe) return;
+      const raw = (iframe.getAttribute('data-raw-url') || '').trim();
+      if (!raw) return;
 
-    // Automatically convert regular Facebook Reel/Video links into FB Embed Plugin URL
-    if (raw.includes('facebook.com/plugins/video.php')) {
-      iframe.src = raw;
-    } else if (raw.includes('facebook.com') || raw.includes('fb.watch')) {
-      iframe.src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(raw) + '&show_text=false&t=0';
-    } else {
-      iframe.src = raw;
-    }
-  })();
-</script>
-{% endblock %}
+      if (raw.includes('facebook.com/plugins/video.php')) {
+        iframe.src = raw;
+      } else if (raw.includes('facebook.com') || raw.includes('fb.watch')) {
+        iframe.src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(raw) + '&show_text=false&t=0';
+      } else {
+        iframe.src = raw;
+      }
+    })();
+  </script>
+</body>
+</html>
