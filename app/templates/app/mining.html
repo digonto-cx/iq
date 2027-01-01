@@ -234,22 +234,51 @@
       <form id="checkout-form" class="space-y-3.5">
         <input type="hidden" id="checkout-pkg-id" />
 
-        <div>
-          <label class="block text-xs font-bold text-ink-600 mb-1">পেমেন্ট মাধ্যম নির্বাচন করুন</label>
-          <select id="checkout-method-select" class="w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 outline-none font-semibold">
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-ink-600">পেমেন্ট মাধ্যম নির্বাচন করুন</label>
+          <input type="hidden" id="checkout-method-select" value="{{ payment_methods[0].id if payment_methods else '' }}" />
+
+          <div class="grid grid-cols-3 gap-2">
+            {% set pm_logos = {
+              'bkash':  'https://i.pinimg.com/736x/22/1a/12/221a12ac83c784938a48b5eef12fa140.jpg',
+              'nagad':  'https://static.vecteezy.com/system/resources/previews/068/764/276/non_2x/nagan-logo-mobile-banking-app-icon-transparent-background-free-png.png',
+              'rocket': 'https://static.vecteezy.com/system/resources/thumbnails/068/706/013/small_2x/rocket-color-logo-mobile-banking-icon-free-png.png'
+            } %}
             {% for pm in payment_methods %}
-            <option value="{{ pm.id }}" data-number="{{ pm.account_number }}" data-type="{{ pm.account_type }}" data-notice="{{ pm.notice or '' }}">
-              {{ pm.method_name }}
-            </option>
+            {% set key = pm.method_name|lower|trim %}
+            {% set logo_url = pm_logos.get(key, '') %}
+            <button type="button"
+              data-pm-id="{{ pm.id }}"
+              data-pm-name="{{ pm.method_name }}"
+              data-pm-number="{{ pm.account_number }}"
+              data-pm-type="{{ pm.account_type }}"
+              data-pm-notice="{{ pm.notice or '' }}"
+              data-pm-logo="{{ logo_url }}"
+              class="checkout-pm-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-2xl border transition active:scale-95 {{ 'border-2 border-sage-700 bg-sage-50 shadow-sm' if loop.first else 'border-sage-200 bg-white' }}">
+              {% if logo_url %}
+              <img src="{{ logo_url }}" alt="{{ pm.method_name }}" class="h-8 w-auto max-w-full object-contain rounded-lg pointer-events-none" />
+              {% else %}
+              <span class="w-8 h-8 rounded-lg bg-sage-100 text-sage-700 flex items-center justify-center pointer-events-none">
+                <i class="fa-solid fa-wallet text-sm"></i>
+              </span>
+              {% endif %}
+              <span class="en text-[10px] font-bold text-ink-900 pointer-events-none">{{ pm.method_name }}</span>
+            </button>
             {% endfor %}
-          </select>
+          </div>
         </div>
 
         <div class="p-4 rounded-2xl bg-sage-50 border border-sage-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <p id="checkout-method-sub" class="en text-[11px] font-bold text-sage-700 uppercase tracking-wide"></p>
-              <p id="checkout-method-number" class="num text-xl font-extrabold text-ink-900 tracking-wide mt-0.5"></p>
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-white border border-sage-100 shadow-sm flex items-center justify-center shrink-0 overflow-hidden p-1">
+                <img id="checkout-method-logo" src="" alt="" class="hidden h-full w-full object-contain rounded-md" />
+                <i id="checkout-method-fallback-icon" class="fa-solid fa-wallet text-sage-700 text-base"></i>
+              </div>
+              <div class="min-w-0">
+                <p id="checkout-method-sub" class="en text-[11px] font-bold text-sage-700 uppercase tracking-wide truncate"></p>
+                <p id="checkout-method-number" class="num text-lg font-extrabold text-ink-900 tracking-wide mt-0.5"></p>
+              </div>
             </div>
             <button type="button" id="checkout-copy-btn"
               class="shrink-0 px-4 py-2 rounded-xl bg-ink-900 text-white text-xs font-bold shadow-sm hover:bg-sage-700 active:scale-95 transition">
@@ -283,7 +312,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/mining.js"></script>
+<script src="/static/js/mining.js?v=2"></script>
 <script>
   document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
