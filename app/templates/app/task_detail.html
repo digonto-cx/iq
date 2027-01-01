@@ -4,14 +4,14 @@
 {% block content %}
   {% set cat = task.category|lower %}
   {% set cat_styles = {
-    'yt':      ('YouTube Task',   'fa-brands fa-youtube',     'from-red-600 to-rose-500'),
-    'fb':      ('Facebook Task',  'fa-brands fa-facebook-f',  'from-blue-700 to-blue-500'),
-    'tg':      ('Telegram Task',  'fa-brands fa-telegram',    'from-[#1B86B8] to-[#34B7F1]'),
-    'ig':      ('Instagram Task', 'fa-brands fa-instagram',   'from-amber-500 via-pink-500 to-purple-600'),
-    'tiktok':  ('TikTok Task',    'fa-brands fa-tiktok',      'from-neutral-900 to-slate-700'),
-    'website': ('Website Visit',  'fa-solid fa-globe',        'from-sage-700 to-brand-green')
+    'yt':      ('YouTube Task',   'fa-brands fa-youtube',     'linear-gradient(135deg,#DC2626,#F43F5E)'),
+    'fb':      ('Facebook Task',  'fa-brands fa-facebook-f',  'linear-gradient(135deg,#1D4ED8,#3B82F6)'),
+    'tg':      ('Telegram Task',  'fa-brands fa-telegram',    'linear-gradient(135deg,#1B86B8,#34B7F1)'),
+    'ig':      ('Instagram Task', 'fa-brands fa-instagram',   'linear-gradient(135deg,#F59E0B,#EC4899,#7C3AED)'),
+    'tiktok':  ('TikTok Task',    'fa-brands fa-tiktok',      'linear-gradient(135deg,#111827,#374151)'),
+    'website': ('Website Visit',  'fa-solid fa-globe',        'linear-gradient(135deg,#128564,#10B981)')
   } %}
-  {% set label, icon_cls, icon_grad = cat_styles.get(cat, ('Website Visit', 'fa-solid fa-globe', 'from-sage-700 to-brand-green')) %}
+  {% set label, icon_cls, icon_grad = cat_styles.get(cat, ('Website Visit', 'fa-solid fa-globe', 'linear-gradient(135deg,#128564,#10B981)')) %}
 
   <!-- Minimal Top Nav -->
   <section class="flex items-center justify-between pt-1">
@@ -32,7 +32,7 @@
 
     <div class="relative z-10 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3.5 min-w-0">
-        <div class="w-12 h-12 rounded-[16px] bg-gradient-to-tr {{ icon_grad }} text-white shadow-soft flex items-center justify-center shrink-0">
+        <div style="background: {{ icon_grad }}; color: #FFFFFF;" class="w-12 h-12 rounded-[16px] shadow-md flex items-center justify-center shrink-0">
           <i class="{{ icon_cls }} text-xl"></i>
         </div>
         <h1 class="text-lg font-extrabold text-ink-900 leading-snug">{{ task.title }}</h1>

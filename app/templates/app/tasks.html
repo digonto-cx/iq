@@ -32,47 +32,46 @@
   </div>
   {% endif %}
 
-  <!-- Upgraded Task Cards with Font Awesome 6 Brand Icons -->
+  <!-- Upgraded Task Cards with Guaranteed Vivid Colors + FA 6 Icons -->
   {% set cat_styles = {
-    'yt':      ('YouTube',   'fa-brands fa-youtube',     'from-red-600 to-rose-500',      'bg-red-50 text-red-700',      'border-l-red-500'),
-    'fb':      ('Facebook',  'fa-brands fa-facebook-f',  'from-blue-700 to-blue-500',     'bg-blue-50 text-blue-700',    'border-l-blue-600'),
-    'tg':      ('Telegram',  'fa-brands fa-telegram',    'from-[#1B86B8] to-[#34B7F1]',   'bg-sky-50 text-sky-700',      'border-l-sky-500'),
-    'ig':      ('Instagram', 'fa-brands fa-instagram',   'from-amber-500 via-pink-500 to-purple-600', 'bg-pink-50 text-pink-700', 'border-l-pink-500'),
-    'tiktok':  ('TikTok',    'fa-brands fa-tiktok',      'from-neutral-900 to-slate-700', 'bg-slate-100 text-ink-900',   'border-l-ink-900'),
-    'website': ('Website',   'fa-solid fa-globe',        'from-sage-700 to-brand-green',  'bg-sage-100 text-sage-900',   'border-l-sage-700')
+    'yt':      ('YouTube',   'fa-brands fa-youtube',    'linear-gradient(135deg,#DC2626,#F43F5E)', '#FEF2F2', '#B91C1C', '#EF4444'),
+    'fb':      ('Facebook',  'fa-brands fa-facebook-f', 'linear-gradient(135deg,#1D4ED8,#3B82F6)', '#EFF6FF', '#1D4ED8', '#2563EB'),
+    'tg':      ('Telegram',  'fa-brands fa-telegram',   'linear-gradient(135deg,#1B86B8,#34B7F1)', '#F0F9FF', '#0369A1', '#229ED9'),
+    'ig':      ('Instagram', 'fa-brands fa-instagram',  'linear-gradient(135deg,#F59E0B,#EC4899,#7C3AED)', '#FDF2F8', '#BE185D', '#EC4899'),
+    'tiktok':  ('TikTok',    'fa-brands fa-tiktok',     'linear-gradient(135deg,#111827,#374151)', '#F1F5F9', '#111827', '#111827'),
+    'website': ('Website',   'fa-solid fa-globe',       'linear-gradient(135deg,#128564,#10B981)', '#EEF6F3', '#0B4F3C', '#128564')
   } %}
 
   <section class="space-y-3 pb-4">
     {% if tasks %}
       {% for t in tasks %}
       {% set cat = t.category|lower %}
-      {% set label, icon_cls, icon_grad, pill_cls, accent_border = cat_styles.get(cat, ('Website', 'fa-solid fa-globe', 'from-sage-700 to-brand-green', 'bg-sage-100 text-sage-900', 'border-l-sage-700')) %}
+      {% set label, icon_cls, icon_bg, pill_bg, pill_fg, accent_hex = cat_styles.get(cat, ('Website', 'fa-solid fa-globe', 'linear-gradient(135deg,#128564,#10B981)', '#EEF6F3', '#0B4F3C', '#128564')) %}
 
       <a href="/task/{{ t.id }}"
-        class="group block rounded-[22px] p-4 bg-surface border border-sage-200/75 border-l-4 {{ accent_border }} shadow-[0_10px_28px_rgba(11,79,60,0.06)] hover:-translate-y-0.5 active:scale-[0.99] transition duration-200 relative overflow-hidden">
-        <!-- Subtle Corner Decor -->
-        <span class="pointer-events-none absolute -right-5 -bottom-5 w-20 h-20 rounded-full bg-sage-50 opacity-80"></span>
-
+        style="border-left: 4px solid {{ accent_hex }};"
+        class="group block rounded-[22px] p-4 bg-white border border-sage-200/80 shadow-[0_10px_28px_rgba(11,79,60,0.06)] hover:-translate-y-0.5 active:scale-[0.99] transition duration-200 relative overflow-hidden">
         <div class="relative z-10 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5 min-w-0">
-            <!-- Solid FA Icon Squircle -->
-            <div class="w-12 h-12 rounded-[16px] bg-gradient-to-tr {{ icon_grad }} text-white shadow-soft flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+            <!-- Vivid Solid FA Icon Badge -->
+            <div style="background: {{ icon_bg }}; color: #FFFFFF;"
+              class="w-12 h-12 rounded-[16px] shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition">
               <i class="{{ icon_cls }} text-xl"></i>
             </div>
 
             <div class="min-w-0">
-              <h2 class="text-sm font-extrabold text-ink-900 leading-snug line-clamp-1">{{ t.title }}</h2>
+              <h2 class="text-sm font-extrabold text-ink-900 leading-snug truncate">{{ t.title }}</h2>
               <div class="flex items-center gap-2 mt-1.5">
-                <span class="en px-2 py-0.5 rounded-pill text-[10px] font-bold {{ pill_cls }}">{{ label }}</span>
-                <span class="text-[11px] font-semibold text-ink-400 group-hover:text-sage-700 transition">
+                <span style="background: {{ pill_bg }}; color: {{ pill_fg }};"
+                  class="en px-2 py-0.5 rounded-pill text-[10px] font-bold">{{ label }}</span>
+                <span class="text-[11px] font-semibold text-ink-400">
                   শুরু করুন <i class="fa-solid fa-arrow-right text-[9px] ml-0.5"></i>
                 </span>
               </div>
             </div>
           </div>
 
-          <!-- Reward Pill -->
-          <div class="shrink-0 text-right">
+          <div class="shrink-0">
             <span class="num inline-flex items-center px-3 py-1.5 rounded-pill bg-emerald-50 border border-emerald-200 text-sage-700 text-sm font-extrabold shadow-sm">
               +{{ t.rate|int }}৳
             </span>
