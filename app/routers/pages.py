@@ -646,3 +646,19 @@ async def admin_fb_page(request: Request):
         "fb_rate": fb_rate,
         "pending_fb": pending_fb,
     })
+
+
+@router.get("/gmail", response_class=HTMLResponse)
+async def gmail_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    return templates.TemplateResponse("app/coming_soon.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(get_db()),
+        "page_title": "জিমেইল সেল",
+        "page_desc": "জিমেইল সেল সার্ভিসটি সাময়িক বন্ধ আছে, 3 জানুয়ারি থেকে পুনরায় চালু হবে।",
+        "icon_id": "icon-gmail",
+        "icon_bg": "bg-rose-500",
+    })
