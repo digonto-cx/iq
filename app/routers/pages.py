@@ -698,3 +698,81 @@ async def admin_users_page(request: Request, q: str = "", page: int = 1):
         "total_count": total_count,
         "total_pages": total_pages,
     })
+
+
+@router.get("/admin/leader", response_class=HTMLResponse)
+async def admin_leader_page(request: Request, status: str = "pending"):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+
+    db = get_db()
+    cur_status = status if status in ("pending", "approved", "rejected", "all") else "pending"
+    q = db.table("leadership_applications").select("*, users(full_name, email, avatar_url)")
+    if cur_status != "all":
+        q = q.eq("status", cur_status)
+    apps = q.order("created_at", desc=True).limit(100).execute().data or []
+
+    pending_rows = db.table("leadership_applications").select("id").eq("status", "pending").execute().data or []
+    return templates.TemplateResponse("admin/leaders.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "apps": apps,
+        "cur_status": cur_status,
+        "pending_count": len(pending_rows),
+    })
+
+
+@router.get("/admin/reffer", response_class=HTMLResponse)
+async def admin_refer_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+
+    db = get_db()
+    milestones = (
+        db.table("refer_milestone_claims")
+        .select("*, users!refer_milestone_claims_user_id_fkey(full_name, email, valid_refer_count)")
+        .eq("status", "pending")
+        .order("created_at", desc=True)
+        .execute().data or []
+    )
+    top_referrers = (
+        db.table("users")
+        .select("id, full_name, email, refer_code, valid_refer_count, avatar_url")
+        .gt("valid_refer_count", 0)
+        .order("valid_refer_count", desc=True)
+        .limit(15)
+        .execute().data or []
+    )
+    logs = (
+        db.table("referral_logs")
+        .select("*")
+        .order("created_at", desc=True)
+        .limit(40)
+        .execute().data or []
+    )
+    all_uids = list({l["referrer_id"] for l in logs if l.get("referrer_id")} | {l["referred_user_id"] for l in logs if l.get("referred_user_id")})
+    umap = {}
+    if all_uids:
+        u_rows = db.table("users").select("id, full_name").in_("id", all_uids).execute().data or []
+        umap = {u["id"]: u["full_name"] for u in u_rows}
+    for l in logs:
+        l["referrer_name"] = umap.get(l.get("referrer_id"), "User")
+        l["referred_name"] = umap.get(l.get("referred_user_id"), "Member")
+
+    all_log_flags = db.table("referral_logs").select("is_valid").execute().data or []
+    stats = {
+        "valid_count": sum(1 for r in all_log_flags if r.get("is_valid")),
+        "blocked_count": sum(1 for r in all_log_flags if not r.get("is_valid")),
+    }
+    return templates.TemplateResponse("admin/refer.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "milestones": milestones,
+        "top_referrers": top_referrers,
+        "logs": logs,
+        "stats": stats,
+    })

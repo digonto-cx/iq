@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}রেফার ও মাইলস্টোন — Admin | InspireQ{% endblock %}
+
+{% block content %}
+  {% set default_av = 'https://i.ibb.co.com/dshPb8VF/file-0000000044fc92118c287518b4f7f443.png' %}
+
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/admin" class="w-9 h-9 rounded-full bg-surface border border-sage-200 flex items-center justify-center text-ink-900">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+      </a>
+      <div>
+        <h1 class="text-lg font-extrabold text-ink-900 leading-tight">রেফার ম্যানেজার</h1>
+        <p class="text-[11px] text-ink-400">মাইলস্টোন রিভিউ, লিডারবোর্ড ও সিকিউরিটি লগ</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-amber-100 text-amber-800 text-xs font-extrabold">
+      {{ milestones|length }} Claims
+    </span>
+  </section>
+
+  <!-- Summary Stats -->
+  <section class="grid grid-cols-3 gap-2.5 text-center">
+    <div class="glass-card p-3 border border-sage-200/80">
+      <p class="num text-xl font-extrabold text-sage-700">{{ stats.valid_count }}</p>
+      <p class="text-[10px] font-bold text-ink-600 mt-0.5">সফল রেফার</p>
+    </div>
+    <div class="glass-card p-3 border border-red-200/80">
+      <p class="num text-xl font-extrabold text-red-500">{{ stats.blocked_count }}</p>
+      <p class="text-[10px] font-bold text-ink-600 mt-0.5">সেলফ ব্লকড</p>
+    </div>
+    <div class="glass-card p-3 border border-amber-200/80">
+      <p class="num text-xl font-extrabold text-amber-600">{{ milestones|length }}</p>
+      <p class="text-[10px] font-bold text-ink-600 mt-0.5">পেন্ডিং বোনাস</p>
+    </div>
+  </section>
+
+  <!-- Pending 50 / 100 Milestone Bonus Claims -->
+  <section class="glass-card p-5 space-y-3 border border-sage-200">
+    <h2 class="text-base font-extrabold text-ink-900">পেন্ডিং মাইলস্টোন বোনাস</h2>
+    {% for m in milestones %}
+    <div class="p-3.5 rounded-2xl bg-sage-50 border border-sage-100 space-y-2 text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="font-bold text-sm text-ink-900">{{ m.users.full_name if m.users else 'User' }}</p>
+          <p class="en text-[11px] text-ink-400">{{ m.users.email if m.users else '' }} • Valid: <strong class="num text-ink-900">{{ m.users.valid_refer_count if m.users else 0 }}</strong></p>
+        </div>
+        <span class="num px-2.5 py-1 rounded-pill bg-amber-100 text-amber-800 font-extrabold">
+          {{ m.milestone_target }} → {{ m.bonus_amount|int }}৳
+        </span>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="reviewMilestone('{{ m.id }}', 'approve')" class="flex-1 py-2 rounded-xl bg-sage-700 text-white font-bold active:scale-95 transition">Approve (+{{ m.bonus_amount|int }}৳)</button>
+        <button type="button" onclick="reviewMilestone('{{ m.id }}', 'reject')" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold active:scale-95 transition">Reject</button>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-xs text-ink-400 text-center py-2">কোনো পেন্ডিং মাইলস্টোন ক্লেইম নেই।</p>
+    {% endfor %}
+  </section>
+
+  <!-- Top Referrers Leaderboard -->
+  <section class="glass-card p-5 space-y-3 border border-sage-200">
+    <h2 class="text-base font-extrabold text-ink-900">টপ রেফারার (<span class="en">Top 15</span>)</h2>
+    <div class="divide-y divide-sage-100">
+      {% for u in top_referrers %}
+      <div class="py-2.5 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="num w-5 text-xs font-extrabold text-ink-400">#{{ loop.index }}</span>
+          <img src="{{ u.avatar_url or default_av }}" alt="{{ u.full_name }}" class="w-9 h-9 rounded-full object-cover shrink-0 bg-sage-50" />
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-ink-900 truncate">{{ u.full_name }}</p>
+            <p class="en text-[10px] text-ink-400 truncate">{{ u.refer_code }} • {{ u.email }}</p>
+          </div>
+        </div>
+        <span class="num shrink-0 px-2.5 py-1 rounded-pill bg-sage-100 text-sage-900 text-xs font-extrabold">
+          {{ u.valid_refer_count }} জন
+        </span>
+      </div>
+      {% else %}
+      <p class="text-xs text-ink-400 text-center py-2">এখনো কোনো রেফার নেই।</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Referral Security Logs (Device Match Audit) -->
+  <section class="glass-card p-5 space-y-3 border border-sage-200 mb-4">
+    <h2 class="text-base font-extrabold text-ink-900">রেফার সিকিউরিটি লগ</h2>
+    <div class="space-y-2 text-xs">
+      {% for l in logs %}
+      <div class="p-3 rounded-2xl {{ 'bg-sage-50 border-sage-100' if l.is_valid else 'bg-red-50/70 border-red-200' }} border space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-bold text-ink-900 truncate">{{ l.referrer_name }} → {{ l.referred_name }}</p>
+          <span class="en shrink-0 px-2 py-0.5 rounded-pill text-[9px] font-bold {{ 'bg-emerald-100 text-emerald-800' if l.is_valid else 'bg-red-100 text-red-700' }}">
+            {{ 'VALID' if l.is_valid else (l.rejection_reason or 'BLOCKED') }}
+          </span>
+        </div>
+        <p class="en text-[10px] text-ink-600 truncate">
+          Ref Dev: {{ l.referrer_device_name or 'N/A' }} | New Dev: {{ l.referred_device_name or 'N/A' }}
+        </p>
+        <p class="num text-[10px] text-ink-400">{{ (l.created_at or '')[:10] }} • {{ (l.created_at or '')[11:16] }} • Reward: +{{ l.referrer_reward|int }}৳</p>
+      </div>
+      {% else %}
+      <p class="text-xs text-ink-400 text-center py-2">কোনো রেফার লগ নেই।</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function reviewMilestone(id, action) {
+    const res = await fetch(`/api/admin/milestones/${id}/${action}`, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 550);
+  }
+</script>
+{% endblock %}

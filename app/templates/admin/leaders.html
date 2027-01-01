@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}লিডারশিপ ম্যানেজার — Admin | InspireQ{% endblock %}
+
+{% block content %}
+  {% set default_av = 'https://i.ibb.co.com/dshPb8VF/file-0000000044fc92118c287518b4f7f443.png' %}
+
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/admin" class="w-9 h-9 rounded-full bg-surface border border-sage-200 flex items-center justify-center text-ink-900">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+      </a>
+      <div>
+        <h1 class="text-lg font-extrabold text-ink-900 leading-tight">লিডারশিপ আবেদন</h1>
+        <p class="text-[11px] text-ink-400">সব লিডারশিপ রিকোয়েস্ট পরিচালনা করুন</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-amber-100 text-amber-800 text-xs font-extrabold">
+      {{ pending_count }} Pending
+    </span>
+  </section>
+
+  <!-- Filter Tabs -->
+  <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-surface border border-sage-200 text-xs font-bold">
+    {% for key, lbl in [('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('all', 'All')] %}
+    <a href="/admin/leader?status={{ key }}"
+      class="en text-center py-2 rounded-xl transition {{ 'bg-ink-900 text-white shadow-sm' if cur_status == key else 'text-ink-600 hover:bg-sage-50' }}">
+      {{ lbl }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Applications List -->
+  <section class="space-y-3 pb-4">
+    {% for la in apps %}
+    <div class="glass-card p-4 border border-sage-200/80 space-y-2.5 text-xs">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="{{ (la.users.avatar_url if la.users else '') or default_av }}" alt="Avatar"
+            class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm shrink-0" />
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-ink-900 truncate">{{ la.users.full_name if la.users else 'User' }}</p>
+            <p class="en text-[11px] text-ink-400 truncate">{{ la.users.email if la.users else '' }}</p>
+          </div>
+        </div>
+        <span class="en shrink-0 px-2.5 py-0.5 rounded-pill text-[10px] font-bold
+          {{ 'bg-emerald-100 text-emerald-800' if la.status == 'approved' else ('bg-red-100 text-red-700' if la.status == 'rejected' else 'bg-amber-100 text-amber-800') }}">
+          {{ la.status|upper }}
+        </span>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-1.5">
+        <p class="en font-semibold text-ink-900"><i class="fa-solid fa-phone text-sage-700 mr-1.5"></i>{{ la.phone_or_tg }}</p>
+        <p class="text-ink-600"><i class="fa-solid fa-briefcase text-sage-700 mr-1.5"></i>অভিজ্ঞতা: <strong class="text-ink-900">{{ la.experience }}</strong></p>
+        {% if la.channel_link %}
+        <a href="{{ la.channel_link }}" target="_blank" class="en block text-blue-600 font-semibold truncate underline">
+          <i class="fa-solid fa-link mr-1"></i>{{ la.channel_link }}
+        </a>
+        {% endif %}
+        {% if la.message %}
+        <p class="text-ink-600 pt-1 border-t border-sage-200/70">{{ la.message }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] text-ink-400">
+        <span class="num">{{ (la.created_at or '')[:10] }} • {{ (la.created_at or '')[11:16] }}</span>
+      </div>
+
+      {% if la.status == 'pending' %}
+      <div class="flex gap-2">
+        <button type="button" onclick="reviewLeader('{{ la.id }}', 'approve')" class="flex-1 py-2.5 rounded-xl bg-sage-700 text-white font-bold active:scale-95 transition">
+          Approve
+        </button>
+        <button type="button" onclick="reviewLeader('{{ la.id }}', 'reject')" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-bold active:scale-95 transition">
+          Reject
+        </button>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="glass-card p-8 text-center text-sm text-ink-400">
+      এই তালিকায় কোনো লিডারশিপ আবেদন নেই।
+    </div>
+    {% endfor %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function reviewLeader(id, action) {
+    const res = await fetch(`/api/admin/leadership/${id}/${action}`, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 550);
+  }
+</script>
+{% endblock %}
