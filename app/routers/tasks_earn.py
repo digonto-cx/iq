@@ -300,3 +300,34 @@ async def submit_task_proof(
         "ok": True,
         "message": "আপনার টাস্ক 10 মিনিট থেকে 2 ঘণ্টার মধ্যে ভেরিফাই হয়ে ব্যালেন্সে যোগ হয়ে যাবে।"
     }
+
+
+class FbSellRequest(BaseModel):
+    fb_link: str
+    fb_password: str
+    two_fa_key: str
+
+
+@router.post("/fb/submit")
+async def submit_fb_sell(payload: FbSellRequest, user: dict = Depends(require_user)):
+    link = payload.fb_link.strip()
+    pwd = payload.fb_password.strip()
+    twofa = payload.two_fa_key.strip()
+
+    if len(link) < 8 or not pwd or len(twofa) < 4:
+        raise HTTPException(status_code=400, detail="সঠিক Facebook Link, Password এবং 2FA Key দিন।")
+
+    db = get_db()
+    cfg_res = db.table("app_settings").select("fb_sell_rate").eq("id", 1).limit(1).execute()
+    rate = float((cfg_res.data[0] if cfg_res.data else {}).get("fb_sell_rate", 30.0))
+
+    db.table("fb_submissions").insert({
+        "user_id": user["id"],
+        "fb_link": link,
+        "fb_password": pwd,
+        "two_fa_key": twofa,
+        "rate_amount": rate,
+        "status": "pending",
+    }).execute()
+
+    return {"ok": True, "message": "আপনার ফেসবুক আইডি জমা হয়েছে! যাচাই শেষে ব্যালেন্সে যোগ হবে।"}

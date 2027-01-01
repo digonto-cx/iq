@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}এফবি সেল কন্ট্রোল — Admin | InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/admin" class="w-9 h-9 rounded-full bg-surface border border-sage-100 flex items-center justify-center text-ink-900">←</a>
+      <div>
+        <h1 class="text-lg font-extrabold text-ink-900">এফবি সেল ম্যানেজার</h1>
+        <p class="text-[11px] text-ink-400">রেট নির্ধারণ ও পেন্ডিং আইডি রিভিউ</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-amber-100 text-amber-800 text-xs font-extrabold">
+      {{ pending_fb|length }} Pending
+    </span>
+  </section>
+
+  <!-- Live FB Rate Setter -->
+  <form id="admin-fb-rate-form" class="glass-card p-4 border border-sage-200 flex items-end gap-2.5">
+    <div class="flex-1">
+      <label class="block text-xs font-bold text-ink-600 mb-1">বর্তমান FB সেল রেট (৳)</label>
+      <input type="number" id="adm-fb-rate" step="1" min="1" required value="{{ fb_rate|int }}"
+        class="num w-full px-3.5 py-2.5 rounded-xl bg-sage-50 border border-sage-200 text-base font-extrabold text-ink-900 outline-none" />
+    </div>
+    <button type="submit" class="px-5 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-bold h-[44px]">
+      রেট সেভ
+    </button>
+  </form>
+
+  <!-- Pending FB Submissions -->
+  <section class="space-y-3 pb-4">
+    <h2 class="text-sm font-extrabold text-ink-900 px-1">পেন্ডিং আইডি সমূহ (<span class="num">{{ pending_fb|length }}</span>)</h2>
+
+    {% for item in pending_fb %}
+    <div class="glass-card p-4 border border-sage-200/80 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="font-bold text-sm text-ink-900">{{ item.users.full_name if item.users else 'User' }}</p>
+          <p class="num text-[10px] text-ink-400">{{ item.created_at[:10] }} • {{ item.created_at[11:16] }}</p>
+        </div>
+        <span class="num px-2.5 py-1 rounded-pill bg-blue-50 text-blue-700 font-extrabold text-xs">
+          {{ item.rate_amount|int }}৳
+        </span>
+      </div>
+
+      <!-- Credentials Box with 1-Tap Copy -->
+      <div class="p-3 rounded-2xl bg-sage-50 border border-sage-100 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <a href="{{ item.fb_link }}" target="_blank" class="en text-blue-600 font-semibold truncate underline">{{ item.fb_link }}</a>
+          <button type="button" onclick="copyFbField('{{ item.fb_link }}')" class="shrink-0 px-2 py-1 rounded-lg bg-white border border-sage-200 text-[10px] font-bold">Copy</button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="en text-ink-900 truncate"><strong>Pass:</strong> {{ item.fb_password }}</span>
+          <button type="button" onclick="copyFbField('{{ item.fb_password }}')" class="shrink-0 px-2 py-1 rounded-lg bg-white border border-sage-200 text-[10px] font-bold">Copy</button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="en text-ink-900 truncate"><strong>2FA:</strong> {{ item.two_fa_key }}</span>
+          <button type="button" onclick="copyFbField('{{ item.two_fa_key }}')" class="shrink-0 px-2 py-1 rounded-lg bg-white border border-sage-200 text-[10px] font-bold">Copy</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="reviewFb('{{ item.id }}', 'approve')" class="flex-1 py-2.5 rounded-xl bg-sage-700 text-white font-bold active:scale-95 transition">Approve (+{{ item.rate_amount|int }}৳)</button>
+        <button type="button" onclick="reviewFb('{{ item.id }}', 'reject')" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-bold active:scale-95 transition">Reject</button>
+      </div>
+    </div>
+    {% else %}
+    <div class="glass-card p-8 text-center text-sm text-ink-400">
+      কোনো পেন্ডিং ফেসবুক আইডি নেই।
+    </div>
+    {% endfor %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function copyFbField(val) {
+    try {
+      await navigator.clipboard.writeText(val);
+    } catch {
+      const t = document.createElement('textarea');
+      t.value = val;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    window.iqToast('কপি হয়েছে!', 'success');
+  }
+
+  document.getElementById('admin-fb-rate-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/fb/rate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rate: Number(document.getElementById('adm-fb-rate').value) })
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+  });
+
+  async function reviewFb(id, action) {
+    const res = await fetch(`/api/admin/fb/${id}/${action}`, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 550);
+  }
+</script>
+{% endblock %}

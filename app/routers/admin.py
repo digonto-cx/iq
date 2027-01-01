@@ -519,3 +519,50 @@ async def review_withdrawal(w_id: str, action: str, admin: dict = Depends(requir
                 "status": "completed"
             }).execute()
         return {"ok": True, "message": "উইথড্র রিজেক্ট ও টাকা রিফান্ড করা হয়েছে।"}
+
+
+class FbRateUpdate(BaseModel):
+    rate: float
+
+
+@router.post("/fb/rate")
+async def update_fb_rate(payload: FbRateUpdate, admin: dict = Depends(require_admin)):
+    if payload.rate <= 0:
+        raise HTTPException(status_code=400, detail="সঠিক রেট দিন।")
+    get_db().table("app_settings").update({"fb_sell_rate": float(payload.rate)}).eq("id", 1).execute()
+    return {"ok": True, "message": f"নতুন FB রেট {int(payload.rate)}৳ সেট হয়েছে!"}
+
+
+@router.post("/fb/{fb_id}/{action}")
+async def review_fb_submission(fb_id: str, action: str, admin: dict = Depends(require_admin)):
+    if action not in ("approve", "reject"):
+        raise HTTPException(status_code=400, detail="Invalid action")
+    db = get_db()
+    r = db.table("fb_submissions").select("*").eq("id", fb_id).eq("status", "pending").limit(1).execute()
+    if not r.data:
+        raise HTTPException(status_code=404, detail="পেন্ডিং আইডি পাওয়া যায়নি।")
+    item = r.data[0]
+    now = datetime.now(timezone.utc).isoformat()
+
+    if action == "approve":
+        u_res = db.table("users").select("balance, total_earned").eq("id", item["user_id"]).limit(1).execute()
+        if u_res.data:
+            u = u_res.data[0]
+            amt = float(item["rate_amount"])
+            db.table("users").update({
+                "balance": float(u["balance"]) + amt,
+                "total_earned": float(u["total_earned"]) + amt
+            }).eq("id", item["user_id"]).execute()
+            db.table("transactions").insert({
+                "user_id": item["user_id"],
+                "tx_type": "fb_sell",
+                "amount": amt,
+                "direction": "credit",
+                "description": "FB আইডি সেল অনুমোদিত",
+                "status": "completed"
+            }).execute()
+        db.table("fb_submissions").update({"status": "approved", "reviewed_at": now}).eq("id", fb_id).execute()
+        return {"ok": True, "message": "FB আইডি অ্যাপ্রুভ ও টাকা যোগ হয়েছে!"}
+    else:
+        db.table("fb_submissions").update({"status": "rejected", "reviewed_at": now}).eq("id", fb_id).execute()
+        return {"ok": True, "message": "FB আইডি রিজেক্ট হয়েছে।"}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}এফবি সেল — InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Header & Live Rate -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/app" class="w-9 h-9 rounded-full bg-surface/90 border border-sage-100 flex items-center justify-center text-ink-900">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div>
+        <h1 class="text-xl font-extrabold text-ink-900 leading-tight">এফবি সেল</h1>
+        <p class="text-[11px] text-ink-600">ভেরিফাইড ফেসবুক আইডি বিক্রি করুন</p>
+      </div>
+    </div>
+    <span class="px-3 py-1.5 rounded-pill bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold">
+      রেট: <span class="num">{{ fb_rate|int }}৳</span>
+    </span>
+  </section>
+
+  <!-- FB Sell Submit Form -->
+  <form id="fb-sell-form" class="glass-card p-5 space-y-3.5 border border-sage-200/80">
+    <div class="flex items-center gap-3 pb-1 border-b border-sage-100">
+      <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#icon-fb"></use></svg>
+      </div>
+      <div>
+        <h2 class="text-sm font-extrabold text-ink-900">আইডি তথ্য জমা দিন</h2>
+        <p class="text-[11px] text-ink-400">প্রতি অ্যাপ্রুভড আইডিতে <strong class="num text-sage-700">{{ fb_rate|int }}৳</strong> পাবেন</p>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-ink-600 mb-1 en">Facebook ID Link</label>
+      <input type="url" id="fb-link" required placeholder="https://www.facebook.com/..."
+        class="en w-full px-4 py-3 rounded-2xl bg-sage-50/80 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm" />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-ink-600 mb-1 en">Password</label>
+      <input type="text" id="fb-pass" required placeholder="আইডির পাসওয়ার্ড লিখুন"
+        class="en w-full px-4 py-3 rounded-2xl bg-sage-50/80 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm" />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-ink-600 mb-1 en">2FA Key</label>
+      <input type="text" id="fb-2fa" required placeholder="যেমন: JBSW Y3DP EHPK 3PXP"
+        class="en w-full px-4 py-3 rounded-2xl bg-sage-50/80 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm" />
+    </div>
+
+    <button type="submit" id="fb-submit-btn"
+      class="w-full py-3.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white font-bold shadow-glow active:scale-[0.99] transition">
+      সাবমিট করুন (<span class="num">+{{ fb_rate|int }}৳</span>)
+    </button>
+  </form>
+
+  <!-- FB Sell History -->
+  <section class="space-y-2.5 pb-4">
+    <h2 class="text-base font-extrabold text-ink-900 px-1">আপনার সাবমিশন হিস্ট্রি</h2>
+    {% if history %}
+      <div class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/70">
+        {% for item in history %}
+        <div class="p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="en text-xs font-bold text-ink-900 truncate">{{ item.fb_link }}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold
+                {{ 'bg-emerald-100 text-emerald-800' if item.status == 'approved' else ('bg-red-100 text-red-700' if item.status == 'rejected' else 'bg-amber-100 text-amber-800') }}">
+                {{ 'অ্যাপ্রুভড' if item.status == 'approved' else ('রিজেক্টেড' if item.status == 'rejected' else 'পেন্ডিং') }}
+              </span>
+              <span class="num text-[10px] text-ink-400">{{ item.created_at[:10] }} {{ item.created_at[11:16] }}</span>
+            </div>
+          </div>
+          <span class="num shrink-0 text-sm font-extrabold {{ 'text-brand-green' if item.status == 'approved' else 'text-ink-900' }}">
+            {{ item.rate_amount|int }}৳
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="glass-card p-6 text-center text-xs text-ink-400">
+        এখনো কোনো ফেসবুক আইডি জমা দেননি।
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('fb-sell-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('fb-submit-btn');
+    btn.disabled = true;
+    const oldHtml = btn.innerHTML;
+    btn.textContent = 'সাবমিট হচ্ছে...';
+
+    try {
+      const res = await fetch('/api/earn/fb/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fb_link: document.getElementById('fb-link').value.trim(),
+          fb_password: document.getElementById('fb-pass').value.trim(),
+          two_fa_key: document.getElementById('fb-2fa').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'সাবমিট করা যায়নি');
+      window.iqToast(data.message, 'success');
+      setTimeout(() => location.reload(), 800);
+    } catch (err) {
+      window.iqToast(err.message, 'error');
+      btn.disabled = false;
+      btn.innerHTML = oldHtml;
+    }
+  });
+</script>
+{% endblock %}

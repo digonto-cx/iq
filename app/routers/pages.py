@@ -597,3 +597,52 @@ async def admin_withdraw_page(request: Request):
         "pending_withdrawals": pending_withdrawals,
         "reject_counts": reject_counts,
     })
+
+
+@router.get("/fb", response_class=HTMLResponse)
+async def fb_sell_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    db = get_db()
+    cfg = _get_settings(db)
+    fb_rate = float(cfg.get("fb_sell_rate", 30.0))
+    history = (
+        db.table("fb_submissions")
+        .select("*")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(30)
+        .execute().data or []
+    )
+    return templates.TemplateResponse("app/fb_sell.html", {
+        "request": request,
+        "user": user,
+        "settings": cfg,
+        "fb_rate": fb_rate,
+        "history": history,
+    })
+
+
+@router.get("/admin/fb", response_class=HTMLResponse)
+async def admin_fb_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+    db = get_db()
+    cfg = _get_settings(db)
+    fb_rate = float(cfg.get("fb_sell_rate", 30.0))
+    pending_fb = (
+        db.table("fb_submissions")
+        .select("*, users(full_name)")
+        .eq("status", "pending")
+        .order("created_at", desc=True)
+        .execute().data or []
+    )
+    return templates.TemplateResponse("admin/fb.html", {
+        "request": request,
+        "user": user,
+        "settings": cfg,
+        "fb_rate": fb_rate,
+        "pending_fb": pending_fb,
+    })
