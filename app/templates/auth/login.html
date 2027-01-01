@@ -5,131 +5,163 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>লগইন — InspireQ</title>
   <link rel="icon" type="image/svg+xml" href="/static/svg/logo-iq.svg" />
-  <link rel="stylesheet" href="/static/css/output.css?v=5" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/static/css/output.css?v=6" />
 </head>
 <body class="ambient-bg min-h-screen flex items-start sm:items-center justify-center sm:p-6">
   <div id="iq-toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <div class="w-full sm:max-w-md min-h-screen sm:min-h-0 bg-surface/95 backdrop-blur-xl sm:rounded-[2rem] shadow-glass border border-white px-5 pt-5 pb-10 sm:p-8 flex flex-col justify-start relative overflow-hidden">
 
-    <!-- Organic Corner Line Vectors -->
-    <svg class="pointer-events-none absolute -top-4 -right-4 w-36 h-36 text-sage-200" viewBox="0 0 160 160" fill="none">
-      <path d="M40 0C42 48 82 54 108 82C130 105 128 138 160 142" stroke="currentColor" stroke-width="1.5"/>
+    <!-- Delicate Organic Corner Line Vectors -->
+    <svg class="pointer-events-none absolute -top-6 -right-6 w-40 h-40 text-sage-200" viewBox="0 0 160 160" fill="none">
+      <path d="M35 0C42 52 84 56 112 86C134 110 132 140 160 148" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M68 0C72 34 102 38 124 62C140 80 144 104 160 112" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
     </svg>
-    <svg class="pointer-events-none absolute -bottom-4 -left-4 w-40 h-40 text-sage-200" viewBox="0 0 180 180" fill="none">
-      <path d="M0 45C48 52 38 92 78 104C116 115 102 156 155 180" stroke="currentColor" stroke-width="1.5"/>
+    <svg class="pointer-events-none absolute -bottom-6 -left-6 w-44 h-44 text-sage-200" viewBox="0 0 180 180" fill="none">
+      <path d="M0 40C48 48 38 92 80 104C118 115 104 156 158 180" stroke="currentColor" stroke-width="1.6"/>
     </svg>
 
     <div class="relative z-10 space-y-4">
       <!-- Top Bar -->
       <div class="flex items-center justify-between">
-        <a href="/" class="w-10 h-10 rounded-full bg-sage-50 border border-sage-100 flex items-center justify-center text-ink-900 hover:bg-sage-100 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-          </svg>
+        <a href="/" aria-label="Back" class="w-10 h-10 rounded-full bg-sage-50 border border-sage-200/80 flex items-center justify-center text-ink-900 hover:bg-sage-100 active:scale-90 transition">
+          <i class="fa-solid fa-chevron-left text-xs"></i>
         </a>
-        <img src="/static/svg/logo-iq.svg" alt="iQ" class="w-10 h-10 rounded-2xl shadow-soft" />
-      </div>
-
-      <!-- Centered Title + Compact Flat Vector Illustration -->
-      <div class="text-center space-y-1.5">
-        <h1 class="text-scale-xl font-bold text-ink-900">লগইন করুন</h1>
-
-        <div class="mx-auto w-36 h-28 flex items-center justify-center">
-          <svg viewBox="0 0 220 170" fill="none" class="w-full h-full">
-            <path d="M35 125C20 85 52 30 112 30C165 30 192 75 180 120C170 155 50 158 35 125Z" fill="#EEF6F3"/>
-            <rect x="44" y="42" width="24" height="24" rx="8" fill="#DFF0EA" stroke="#9CCAC0" stroke-width="1.2"/>
-            <path d="M51 54l4 4 7-7" stroke="#128564" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="88" cy="34" r="10" fill="#10B981" fill-opacity="0.22"/>
-            <circle cx="88" cy="34" r="4" fill="#128564"/>
-            <path d="M38 112H110" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
-            <path d="M62 112V150M86 112V150" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
-            <path d="M48 150H100" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
-            <path d="M56 111L46 86H74L82 111H56Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M128 118V150M128 122H164V150" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M112 116L138 116L132 146H118L112 116Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M120 72C120 62 148 62 152 80L156 108C156 114 148 118 140 118H116L120 72Z" fill="#128564" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M126 84L98 96L82 95" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="132" cy="52" r="10" fill="#FFE4D6" stroke="#111827" stroke-width="2.5"/>
-            <path d="M124 47C126 40 140 40 142 49C137 46 129 46 124 47Z" fill="#111827"/>
-          </svg>
+        <div class="flex items-center gap-2">
+          <img src="/static/svg/logo-iq.svg" alt="iQ" class="w-9 h-9 rounded-xl shadow-soft" />
+          <span class="font-english font-bold text-base text-ink-900">Inspire<span class="text-sage-700">Q</span></span>
         </div>
       </div>
 
+      <!-- Upgraded Editorial Fintech Security Illustration SVG -->
+      <div class="text-center space-y-1">
+        <div class="mx-auto w-56 h-40 flex items-center justify-center">
+          <svg viewBox="0 0 260 190" fill="none" class="w-full h-full">
+            <!-- Soft Layered Backdrop -->
+            <ellipse cx="130" cy="158" rx="88" ry="11" fill="#0B4F3C" fill-opacity="0.08"/>
+            <path d="M40 128C22 86 58 24 130 24C202 24 236 84 218 128C204 162 56 164 40 128Z" fill="#EEF6F3"/>
+            <circle cx="130" cy="96" r="54" stroke="#BFE0D4" stroke-width="1.4" stroke-dasharray="5 5"/>
+
+            <!-- Floating Security Shield Badge (Top Left) -->
+            <g class="animate-float-soft">
+              <rect x="34" y="48" width="44" height="44" rx="14" fill="#FFFFFF" stroke="#DFF0EA" stroke-width="2"/>
+              <path d="M56 58L45 63v8c0 6.5 4.6 12.2 11 14 6.4-1.8 11-7.5 11-14v-8l-11-5z" fill="#128564"/>
+              <path d="M52 70l3 3 6-6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Floating Coin / Check Badge (Top Right) -->
+            <g class="animate-float-soft" style="animation-delay: 0.7s;">
+              <rect x="184" y="42" width="42" height="42" rx="14" fill="#FFFFFF" stroke="#DFF0EA" stroke-width="2"/>
+              <circle cx="205" cy="63" r="11" fill="#10B981" fill-opacity="0.18"/>
+              <path d="M205 56v14M201 59.5h6a2.5 2.5 0 010 5h-4a2.5 2.5 0 000 5h6" stroke="#0B4F3C" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Central Sleek Mobile Device Card -->
+            <rect x="86" y="34" width="88" height="128" rx="18" fill="#111827"/>
+            <rect x="92" y="40" width="76" height="116" rx="13" fill="#FFFFFF"/>
+            <!-- Dynamic Notch -->
+            <rect x="116" y="44" width="28" height="5" rx="2.5" fill="#111827"/>
+            <!-- Avatar inside phone -->
+            <circle cx="130" cy="74" r="14" fill="#DFF0EA"/>
+            <circle cx="130" cy="70" r="5" fill="#128564"/>
+            <path d="M120 83c2-4 18-4 20 0" stroke="#128564" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Mini Form Skeleton Lines -->
+            <rect x="104" y="98" width="52" height="10" rx="5" fill="#EEF6F3" stroke="#BFE0D4" stroke-width="1"/>
+            <rect x="104" y="114" width="52" height="10" rx="5" fill="#EEF6F3" stroke="#BFE0D4" stroke-width="1"/>
+            <circle cx="112" cy="119" r="1.5" fill="#128564"/>
+            <circle cx="118" cy="119" r="1.5" fill="#128564"/>
+            <circle cx="124" cy="119" r="1.5" fill="#128564"/>
+            <circle cx="130" cy="119" r="1.5" fill="#128564"/>
+            <!-- Mini Login Button -->
+            <rect x="104" y="132" width="52" height="13" rx="6.5" fill="#128564"/>
+            <rect x="120" y="137" width="20" height="3" rx="1.5" fill="#FFFFFF"/>
+
+            <!-- Accent Sparkles -->
+            <circle cx="72" cy="128" r="4" fill="#10B981" fill-opacity="0.5"/>
+            <circle cx="192" cy="116" r="5" fill="#F59E0B" fill-opacity="0.45"/>
+            <circle cx="130" cy="14" r="3" fill="#128564"/>
+          </svg>
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-ink-900">স্বাগতম ফিরে আসায়</h1>
+        <p class="text-xs text-ink-400">আপনার জিমেইল ও পাসওয়ার্ড দিয়ে নিরাপদে লগইন করুন</p>
+      </div>
+
       <!-- Login Form -->
-      <form id="login-form" class="space-y-3.5">
+      <form id="login-form" class="space-y-3.5 pt-1">
         <div>
-          <label class="block text-scale-sm font-semibold text-ink-600 mb-1">জিমেইল অ্যাড্রেস</label>
+          <label class="block text-xs font-bold text-ink-600 mb-1.5 px-1">জিমেইল অ্যাড্রেস</label>
           <div class="relative flex items-center">
-            <span class="absolute left-4 text-ink-400">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/>
-              </svg>
+            <span class="absolute left-4 text-ink-400 pointer-events-none">
+              <i class="fa-solid fa-envelope text-sm"></i>
             </span>
             <input type="email" id="email" required placeholder="name@gmail.com"
-              class="en w-full pl-12 pr-4 py-3.5 rounded-2xl bg-sage-50/70 border border-sage-200/80 focus:bg-white focus:border-sage-700 outline-none transition text-scale-base" />
+              class="en w-full pl-11 pr-4 py-3.5 rounded-2xl bg-sage-50/75 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none transition text-sm font-medium" />
           </div>
         </div>
 
         <div>
-          <label class="block text-scale-sm font-semibold text-ink-600 mb-1">পাসওয়ার্ড</label>
+          <label class="block text-xs font-bold text-ink-600 mb-1.5 px-1">পাসওয়ার্ড</label>
           <div class="relative flex items-center">
-            <span class="absolute left-4 text-ink-400">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 118 0v4"/>
-              </svg>
+            <span class="absolute left-4 text-ink-400 pointer-events-none">
+              <i class="fa-solid fa-lock text-sm"></i>
             </span>
             <input type="password" id="password" required placeholder="আপনার পাসওয়ার্ড দিন"
-              class="en w-full pl-12 pr-12 py-3.5 rounded-2xl bg-sage-50/70 border border-sage-200/80 focus:bg-white focus:border-sage-700 outline-none transition text-scale-base" />
-            <button type="button" onclick="togglePass('password', this)" aria-label="Show password" class="absolute right-4 text-ink-400 hover:text-ink-900">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
-              </svg>
+              class="en w-full pl-11 pr-12 py-3.5 rounded-2xl bg-sage-50/75 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none transition text-sm font-medium" />
+            <button type="button" id="toggle-pass-btn" aria-label="Toggle password visibility"
+              class="absolute right-2 w-9 h-9 rounded-xl flex items-center justify-center text-ink-400 hover:text-sage-700 hover:bg-sage-100/70 active:scale-90 transition">
+              <i id="toggle-pass-icon" class="fa-solid fa-eye text-sm"></i>
             </button>
           </div>
         </div>
 
         <button type="submit" id="login-btn"
-          class="w-full py-3.5 rounded-2xl bg-sage-700 text-white font-semibold shadow-glow hover:bg-sage-900 active:scale-[0.99] transition text-scale-base">
+          style="background: linear-gradient(135deg,#0B4F3C,#128564,#10B981);"
+          class="w-full py-3.5 rounded-2xl text-white font-bold shadow-glow hover:opacity-95 active:scale-[0.99] transition text-sm mt-1">
           লগইন করুন
         </button>
       </form>
 
       <!-- Create Account CTA -->
-      <div class="pt-1 space-y-2 text-center">
-        <div class="flex items-center gap-3 text-scale-sm text-ink-400">
+      <div class="pt-2 space-y-2.5 text-center">
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-ink-400">
           <span class="h-px flex-1 bg-sage-100"></span>
           <span>নতুন ইউজার?</span>
           <span class="h-px flex-1 bg-sage-100"></span>
         </div>
-        <a href="/signup" class="block w-full py-3.5 rounded-2xl bg-sage-50 border border-sage-200 text-sage-900 font-bold hover:bg-sage-100 active:scale-[0.99] transition text-scale-base">
+        <a href="/signup" class="block w-full py-3.5 rounded-2xl bg-sage-50 border border-sage-200 text-sage-900 font-bold hover:bg-sage-100 active:scale-[0.99] transition text-sm">
           নতুন একাউন্ট তৈরি করুন →
         </a>
       </div>
     </div>
   </div>
 
-    <!-- Telegram Icon-Only Floating Support Widget -->
-  <a href="{{ settings.support_link or 'https://t.me/inspireq_support' }}" target="_blank" aria-label="Telegram Support"
-    class="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-surface/95 backdrop-blur-md border border-sage-200 shadow-glass text-[#229ED9] flex items-center justify-center hover:scale-105 active:scale-90 transition duration-200">
-    <span class="w-2.5 h-2.5 rounded-full bg-brand-green absolute top-0.5 right-0.5 ring-2 ring-white animate-pulse"></span>
-    <svg class="w-6 h-6 -ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
-    </svg>
+  <!-- Telegram Icon-Only Floating Support Widget -->
+  <a href="{{ settings.support_link if (settings is defined and settings and settings.support_link) else 'https://t.me/inspireq_support' }}" target="_blank" rel="noopener" aria-label="Telegram Support"
+    class="fixed bottom-5 right-5 z-40 group">
+    <span class="absolute -inset-1 rounded-full bg-[#229ED9]/35 blur-md animate-pulse"></span>
+    <span style="background: linear-gradient(135deg,#1B86B8,#34B7F1);"
+      class="relative w-12 h-12 rounded-full text-white border-2 border-white shadow-[0_8px_24px_rgba(34,158,217,0.42)] flex items-center justify-center group-hover:scale-110 active:scale-90 transition">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#22c55e] absolute -top-0.5 -right-0.5 ring-2 ring-white"></span>
+      <i class="fa-brands fa-telegram text-2xl"></i>
+    </span>
   </a>
 
-  <script src="/static/js/device.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/device.js?v=2"></script>
+  <script src="/static/js/app.js?v=2"></script>
   <script>
-    function togglePass(id, btn) {
-      const inp = document.getElementById(id);
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-      btn.classList.toggle('text-sage-700');
-    }
+    // Reliable Show / Hide Password Toggle
+    const passInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('toggle-pass-btn');
+    const toggleIcon = document.getElementById('toggle-pass-icon');
 
-    function toggleSupport() {
-      document.getElementById('support-box').classList.toggle('hidden');
-    }
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const isHidden = passInput.type === 'password';
+      passInput.type = isHidden ? 'text' : 'password';
+      toggleIcon.className = isHidden ? 'fa-solid fa-eye-slash text-sm text-sage-700' : 'fa-solid fa-eye text-sm';
+    });
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -144,7 +176,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             email: document.getElementById('email').value.trim(),
-            password: document.getElementById('password').value,
+            password: passInput.value,
             ...deviceInfo
           })
         });

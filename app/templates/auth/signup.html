@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>একাউন্ট খুলুন — InspireQ</title>
   <link rel="icon" type="image/svg+xml" href="/static/svg/logo-iq.svg" />
-  <link rel="stylesheet" href="/static/css/output.css?v=5" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/static/css/output.css?v=6" />
 </head>
 <body class="ambient-bg min-h-screen flex items-start sm:items-center justify-center sm:p-6">
   <div id="iq-toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -75,10 +76,8 @@
             </span>
             <input type="password" id="password" minlength="6" required placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"
               class="en w-full pl-12 pr-12 py-3 rounded-2xl bg-sage-50/70 border border-sage-200/80 focus:bg-white focus:border-sage-700 outline-none transition text-scale-base" />
-            <button type="button" onclick="togglePass('password', this)" aria-label="Show password" class="absolute right-4 text-ink-400 hover:text-ink-900">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
-              </svg>
+            <button type="button" onclick="togglePass('password', this)" aria-label="Show password" class="absolute right-2 w-9 h-9 rounded-xl flex items-center justify-center text-ink-400 hover:text-sage-700 hover:bg-sage-100/70 transition">
+              <i class="fa-solid fa-eye text-sm"></i>
             </button>
           </div>
         </div>
@@ -130,8 +129,10 @@
   <script>
     function togglePass(id, btn) {
       const inp = document.getElementById(id);
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-      btn.classList.toggle('text-sage-700');
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      const ic = btn.querySelector('i');
+      if (ic) ic.className = isHidden ? 'fa-solid fa-eye-slash text-sm text-sage-700' : 'fa-solid fa-eye text-sm';
     }
 
     function toggleSupport() {
