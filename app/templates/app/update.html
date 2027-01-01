@@ -1,98 +1,167 @@
 {% extends "base.html" %}
-{% block title %}আপডেট ও ঘোষণা — InspireQ{% endblock %}
+{% block title %}আপডেট ফিড — InspireQ{% endblock %}
 
 {% block content %}
-  <!-- Top Header -->
+  <!-- Top Header + Official Channel Pill -->
   <section class="flex items-center justify-between pt-1">
-    <div>
-      <h1 class="text-xl font-extrabold text-ink-900">আপডেট ফিড</h1>
-      <p class="text-xs text-ink-600">অফিসিয়াল ঘোষণা ও নতুন খবর</p>
+    <div class="flex items-center gap-2.5">
+      <a href="/app" class="w-9 h-9 rounded-full bg-surface/90 border border-sage-200 flex items-center justify-center text-ink-900 active:scale-90 transition">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+      </a>
+      <div>
+        <h1 class="text-xl font-extrabold text-ink-900 leading-tight">আপডেট ফিড</h1>
+        <p class="text-[11px] text-ink-600">অফিসিয়াল ঘোষণা, বোনাস ও পেমেন্ট প্রুফ</p>
+      </div>
     </div>
+
     {% if settings.channel_link %}
-    <a href="{{ settings.channel_link }}" target="_blank" class="px-3.5 py-1.5 rounded-pill bg-sage-100 border border-sage-200 text-sage-900 text-xs font-bold flex items-center gap-1.5">
-      <svg class="w-3.5 h-3.5 text-[#229ED9]" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
-      </svg>
+    <a href="{{ settings.channel_link }}" target="_blank" rel="noopener"
+      class="px-3.5 py-1.5 rounded-pill bg-surface border border-sage-200 shadow-sm text-ink-900 text-xs font-bold flex items-center gap-1.5 hover:bg-sage-50 active:scale-95 transition">
+      <i class="fa-brands fa-telegram text-[#229ED9] text-sm"></i>
       <span>চ্যানেল</span>
     </a>
     {% endif %}
   </section>
 
-  <!-- Admin-Only Post Composer (ImgBB Upload + Caption + TG Auto-Post) -->
+  <!-- Admin-Only Post Composer -->
   {% if user.role == 'admin' %}
   <form id="update-post-form" class="glass-card p-4 space-y-3 border border-sage-200 shadow-soft">
     <div class="flex items-center justify-between">
-      <span class="text-sm font-bold text-ink-900">নতুন আপডেট পোস্ট (Admin)</span>
-      <span class="px-2 py-0.5 rounded-pill bg-sage-100 text-sage-700 text-[10px] font-bold">ImgBB + TG</span>
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-xl bg-sage-700 text-white flex items-center justify-center text-xs">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </span>
+        <span class="text-sm font-extrabold text-ink-900">নতুন আপডেট পোস্ট</span>
+      </div>
+      <span class="en px-2 py-0.5 rounded-pill bg-sage-100 text-sage-700 text-[10px] font-bold">ImgBB + TG</span>
     </div>
 
-    <textarea id="up-caption" rows="3" placeholder="ক্যাপশন বা ঘোষণা লিখুন..."
+    <textarea id="up-caption" rows="3" placeholder="ঘোষণা বা আপডেট লিখুন..."
       class="w-full p-3 rounded-2xl bg-sage-50/80 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm"></textarea>
 
     <!-- Image Preview -->
-    <div id="up-img-preview-wrap" class="hidden relative rounded-2xl overflow-hidden border border-sage-200">
-      <img id="up-img-preview" src="" alt="Preview" class="w-full max-h-60 object-cover" />
-      <button type="button" id="up-img-clear" class="w-7 h-7 rounded-full bg-black/60 text-white text-xs font-bold absolute top-2 right-2">✕</button>
+    <div id="up-img-preview-wrap" class="hidden relative rounded-2xl overflow-hidden border border-sage-200 bg-sage-50">
+      <img id="up-img-preview" src="" alt="Preview" class="w-full max-h-64 object-cover" />
+      <button type="button" id="up-img-clear" class="w-8 h-8 rounded-full bg-black/65 text-white text-xs font-bold absolute top-2 right-2">✕</button>
     </div>
 
-    <div class="flex items-center justify-between gap-2">
-      <label for="up-image-input" class="cursor-pointer px-3.5 py-2 rounded-xl bg-sage-50 border border-sage-200 text-xs font-bold text-ink-900 hover:bg-sage-100 transition">
-        ছবি যোগ করুন
+    <div class="flex items-center justify-between gap-2 pt-0.5">
+      <label for="up-image-input" class="cursor-pointer px-3.5 py-2 rounded-xl bg-sage-100 border border-sage-200 text-xs font-bold text-sage-900 flex items-center gap-1.5 hover:bg-sage-200 transition">
+        <i class="fa-solid fa-image text-sage-700"></i>
+        <span>ছবি যোগ</span>
       </label>
       <input id="up-image-input" type="file" accept="image/*" class="hidden" />
 
-      <label class="flex items-center gap-1.5 text-xs font-semibold text-ink-600 cursor-pointer">
-        <input id="up-tg-check" type="checkbox" checked class="accent-sage-700" />
+      <label class="flex items-center gap-1.5 text-xs font-bold text-ink-600 cursor-pointer">
+        <input id="up-tg-check" type="checkbox" checked class="w-4 h-4 accent-sage-700" />
         <span>TG চ্যানেলে অটো পোস্ট</span>
       </label>
     </div>
 
     <button type="submit" id="up-submit-btn"
-      class="w-full py-3 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white text-sm font-bold shadow-glow active:scale-[0.99] transition">
-      পোস্ট করুন
+      style="background: linear-gradient(135deg,#0B4F3C,#128564,#10B981);"
+      class="w-full py-3.5 rounded-pill text-white text-sm font-bold shadow-glow active:scale-[0.99] transition flex items-center justify-center gap-2">
+      <i class="fa-solid fa-paper-plane text-xs"></i>
+      <span>পাবলিশ করুন</span>
     </button>
   </form>
   {% endif %}
 
-  <!-- Updates Feed -->
+  <!-- Official Channel-Style Updates Feed -->
   <section class="space-y-4 pb-4">
     {% for u in updates %}
-    <article class="glass-card overflow-hidden border border-sage-200/70">
-      {% if u.image_url %}
-      <img src="{{ u.image_url }}" alt="Update" loading="lazy" class="w-full max-h-80 object-cover bg-sage-50" />
-      {% endif %}
-
-      <div class="p-4 space-y-2">
-        <p class="text-sm text-ink-900 whitespace-pre-line leading-relaxed">{{ u.caption or u.description }}</p>
-
-        <div class="flex items-center justify-between pt-2 border-t border-sage-100">
-          <div class="flex items-center gap-2 text-[11px] text-ink-400">
-            <span class="num font-medium">{{ u.created_at[:10] }} • {{ u.created_at[11:16] }}</span>
-            {% if u.tg_posted %}
-            <span class="px-2 py-0.5 rounded-pill bg-[#229ED9]/10 text-[#229ED9] text-[10px] font-bold">TG Posted</span>
-            {% endif %}
+    <article class="glass-card overflow-hidden border border-sage-200/80 shadow-[0_10px_28px_rgba(11,79,60,0.06)]">
+      <!-- Post Author Header -->
+      <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="/static/svg/logo-iq.svg" alt="iQ" class="w-9 h-9 rounded-xl shadow-sm shrink-0" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="en text-sm font-extrabold text-ink-900">InspireQ Official</span>
+              <i class="fa-solid fa-circle-check text-brand-green text-xs"></i>
+            </div>
+            <p class="num text-[10px] text-ink-400 font-medium">{{ u.created_at[:10] }} • {{ u.created_at[11:16] }}</p>
           </div>
+        </div>
 
+        <div class="flex items-center gap-1.5 shrink-0">
+          {% if u.tg_posted %}
+          <span class="en px-2 py-0.5 rounded-pill bg-[#229ED9]/10 text-[#229ED9] text-[10px] font-bold flex items-center gap-1">
+            <i class="fa-brands fa-telegram"></i> TG
+          </span>
+          {% endif %}
           {% if user.role == 'admin' %}
-          <button type="button" onclick="deleteUpdatePost({{ u.id }})"
-            class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold hover:bg-red-100">
-            ডিলিট
+          <button type="button" onclick="deleteUpdatePost({{ u.id }})" aria-label="Delete"
+            class="w-8 h-8 rounded-xl bg-red-50 text-red-600 text-xs flex items-center justify-center hover:bg-red-100 active:scale-90 transition">
+            <i class="fa-solid fa-trash"></i>
           </button>
           {% endif %}
         </div>
       </div>
+
+      <!-- Post Image (Tap to Zoom) -->
+      {% if u.image_url %}
+      <div class="px-3">
+        <button type="button" onclick="openUpdateLightbox('{{ u.image_url }}')" class="block w-full rounded-2xl overflow-hidden bg-sage-50 border border-sage-100">
+          <img src="{{ u.image_url }}" alt="Update" loading="lazy" class="w-full max-h-80 object-cover hover:scale-[1.01] transition duration-300" />
+        </button>
+      </div>
+      {% endif %}
+
+      <!-- Caption & Mini Action Footer -->
+      <div class="p-4 pt-3 space-y-3">
+        {% set text_body = u.caption or u.description %}
+        {% if text_body %}
+        <p class="text-sm text-ink-900 whitespace-pre-line leading-relaxed">{{ text_body }}</p>
+        {% endif %}
+
+        <div class="pt-2.5 border-t border-sage-100 flex items-center justify-between text-xs text-ink-400">
+          <button type="button" class="copy-post-btn flex items-center gap-1.5 font-semibold hover:text-sage-700 transition"
+            data-text="{{ text_body or '' }}">
+            <i class="fa-regular fa-copy"></i>
+            <span>কপি</span>
+          </button>
+          <a href="{{ settings.channel_link or '#' }}" target="_blank" class="flex items-center gap-1.5 font-semibold text-sage-700 hover:underline">
+            <span>চ্যানেল দেখুন</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+      </div>
     </article>
     {% else %}
-    <div class="glass-card p-8 text-center text-sm text-ink-400">
-      এখনো কোনো আপডেট পোস্ট করা হয়নি।
+    <div class="glass-card p-8 text-center space-y-2.5 border border-sage-200/70">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center">
+        <i class="fa-solid fa-bullhorn text-2xl"></i>
+      </div>
+      <p class="text-sm font-extrabold text-ink-900">এখনো কোনো আপডেট পোস্ট করা হয়নি</p>
+      <p class="text-xs text-ink-400">নতুন ঘোষণা ও অফার এখানে প্রকাশিত হবে।</p>
     </div>
     {% endfor %}
   </section>
+
+  <!-- Image Lightbox Modal -->
+  <div id="update-lightbox" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <img id="update-lightbox-img" src="" alt="Full View" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain" />
+  </div>
 {% endblock %}
 
 {% block scripts %}
-{% if user.role == 'admin' %}
 <script>
+  function openUpdateLightbox(url) {
+    document.getElementById('update-lightbox-img').src = url;
+    document.getElementById('update-lightbox').classList.remove('hidden');
+  }
+
+  document.querySelectorAll('.copy-post-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const txt = btn.getAttribute('data-text') || '';
+      if (!txt) return;
+      try { await navigator.clipboard.writeText(txt); } catch {}
+      window.iqToast('পোস্টের লেখা কপি হয়েছে!', 'success');
+    });
+  });
+
+  {% if user.role == 'admin' %}
   const imgInput = document.getElementById('up-image-input');
   const previewWrap = document.getElementById('up-img-preview-wrap');
   const previewImg = document.getElementById('up-img-preview');
@@ -120,7 +189,7 @@
 
     const btn = document.getElementById('up-submit-btn');
     btn.disabled = true;
-    btn.textContent = 'পোস্ট হচ্ছে...';
+    btn.textContent = 'পাবলিশ হচ্ছে...';
 
     const fd = new FormData();
     fd.append('caption', caption);
@@ -136,7 +205,7 @@
     } catch (err) {
       window.iqToast(err.message, 'error');
       btn.disabled = false;
-      btn.textContent = 'পোস্ট করুন';
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane text-xs"></i><span>পাবলিশ করুন</span>';
     }
   });
 
@@ -147,6 +216,6 @@
     window.iqToast(data.message || data.detail, res.ok ? 'success' : 'error');
     if (res.ok) setTimeout(() => location.reload(), 500);
   }
+  {% endif %}
 </script>
-{% endif %}
 {% endblock %}
