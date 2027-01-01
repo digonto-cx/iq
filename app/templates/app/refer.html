@@ -50,40 +50,39 @@
       </svg>
     </div>
 
-    <!-- Dashed Referral Code + Copy Box (Reference Style) -->
-    <div class="space-y-2">
-      <p class="text-xs font-semibold text-ink-600">আপনার রেফার কোড:</p>
-      <div class="mx-auto max-w-[260px] rounded-xl border-2 border-dashed border-sage-300 bg-white/90 flex items-center overflow-hidden shadow-sm">
-        <span id="refer-code-val" class="en flex-1 py-3 px-4 text-lg font-extrabold tracking-widest text-sage-700 select-all">
-          {{ user.refer_code }}
-        </span>
-        <button type="button" onclick="copyReferCode()"
-          class="border-l-2 border-dashed border-sage-200 px-4 py-2.5 flex flex-col items-center justify-center text-ink-600 hover:text-sage-700 hover:bg-sage-50 active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-          </svg>
-          <span class="text-[10px] font-bold leading-tight mt-0.5">কপি</span>
+    <!-- Prioritized Refer Link Copy Box -->
+    <div class="space-y-2.5">
+      <p class="text-xs font-bold text-ink-600">আপনার ইনভাইট লিংক শেয়ার করুন:</p>
+      <div class="rounded-2xl border-2 border-dashed border-sage-300 bg-white/95 p-1.5 flex items-center gap-2 shadow-sm">
+        <input id="refer-link-input" readonly value="{{ request.base_url }}signup?ref={{ user.refer_code }}"
+          class="en w-full bg-transparent text-xs font-semibold px-2.5 outline-none text-sage-900 select-all" />
+        <button type="button" onclick="copyReferLink()"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-sage-700 active:scale-95 transition">
+          <i class="fa-regular fa-copy"></i>
+          <span>কপি</span>
         </button>
       </div>
     </div>
 
     <p class="text-xs text-ink-600 max-w-xs mx-auto leading-relaxed">
-      বন্ধুদের সাথে রেফার কোড শেয়ার করুন—প্রতিটি সফল রেফারে আপনি পাবেন <strong class="num text-sage-700">{{ settings.referrer_bonus|int }}৳</strong> এবং বন্ধু পাবে <strong class="num text-sage-700">{{ settings.refer_join_bonus|int }}৳</strong>!
+      বন্ধুদের এই লিংকে জয়েন করালে প্রতিটি সফল রেফারে আপনি পাবেন <strong class="num text-sage-700">{{ settings.referrer_bonus|int }}৳</strong> এবং বন্ধু পাবে <strong class="num text-sage-700">{{ settings.refer_join_bonus|int }}৳</strong>!
     </p>
 
-    <!-- Primary Pill Invite Button -->
-    <div class="flex flex-col gap-2">
+    <!-- Primary Pill Invite Button + Secondary Compact Refer Code Copy -->
+    <div class="flex flex-col items-center gap-2.5">
       <button type="button" onclick="shareReferLink()"
-        class="w-full py-3.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white font-bold shadow-glow active:scale-[0.99] transition">
-        বন্ধুদের ইনভাইট করুন
+        style="background: linear-gradient(135deg,#0B4F3C,#128564,#10B981);"
+        class="w-full py-3.5 rounded-pill text-white font-bold shadow-glow active:scale-[0.99] transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-share-nodes text-sm"></i>
+        <span>লিংক শেয়ার করে ইনভাইট করুন</span>
       </button>
-      <button type="button" onclick="copyReferLink()"
-        class="text-xs font-bold text-sage-700 hover:underline py-1">
-        অথবা রেফার লিংক কপি করুন
+
+      <button type="button" onclick="copyReferCode()"
+        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-pill bg-white/90 border border-sage-200 text-xs font-bold text-ink-600 hover:border-sage-700 active:scale-95 transition">
+        <span>রেফার কোড: <strong id="refer-code-val" class="en text-sage-700">{{ user.refer_code }}</strong></span>
+        <i class="fa-regular fa-copy text-[10px] text-ink-400"></i>
       </button>
     </div>
-
-    <input id="refer-link-input" type="hidden" value="{{ request.base_url }}signup?ref={{ user.refer_code }}" />
   </section>
 
   <!-- Network Hub-and-Spoke SVG Graph with Real Member DPs -->
