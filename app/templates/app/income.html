@@ -2,8 +2,8 @@
 {% block title %}আয় করুন — InspireQ{% endblock %}
 
 {% block content %}
-  <!-- Compact Hero with Short Tutorial & History Buttons -->
-  <section class="rounded-card p-5 bg-gradient-to-br from-white via-[#F1FAF6] to-[#DCF0E7] border border-sage-200/90 shadow-soft relative overflow-hidden space-y-4">
+  <!-- Compact Soft-Gradient Hero with Short Tutorial & History Buttons -->
+  <section class="rounded-[26px] p-5 bg-gradient-to-br from-white via-[#F1FAF6] to-[#DCF0E7] border border-sage-200/90 shadow-soft relative overflow-hidden space-y-4">
     <svg class="pointer-events-none absolute -right-6 -top-6 w-44 h-44 text-sage-400/20" viewBox="0 0 180 180" fill="none">
       <circle cx="115" cy="55" r="58" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 5"/>
       <circle cx="115" cy="55" r="34" stroke="currentColor" stroke-width="1.4"/>
@@ -11,57 +11,59 @@
 
     <div class="relative z-10 flex items-start justify-between gap-2">
       <div>
-        <span class="inline-block px-2.5 py-0.5 rounded-pill bg-white/90 border border-sage-200 text-[11px] font-bold text-sage-700 mb-1.5">
-          আয়ের হাব
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-white/90 border border-sage-200 text-[10px] font-bold text-sage-700 mb-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-green animate-pulse"></span>
+          <span>আয়ের হাব</span>
         </span>
         <h1 class="text-2xl font-extrabold text-ink-900 leading-tight">আয় করুন</h1>
         <p class="text-xs text-ink-600 mt-0.5">আপনার সুবিধামতো আয়ের মাধ্যম বেছে নিন</p>
       </div>
       <div class="text-right shrink-0">
         <p class="text-[10px] font-semibold text-ink-400">বর্তমান ব্যালেন্স</p>
-        <p class="num text-lg font-extrabold text-sage-700">{{ "%.2f"|format(user.balance) }}৳</p>
+        <p class="num text-xl font-extrabold text-sage-700">{{ "%.2f"|format(user.balance) }}৳</p>
       </div>
     </div>
 
-    <!-- Short Hero CTAs: Tutorial & History -->
+    <!-- Short Hero Buttons: Tutorial & History -->
     <div class="relative z-10 flex items-center gap-2.5">
-      <a href="/video" class="flex-1 py-2.5 px-3 rounded-pill bg-ink-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-        <svg class="w-4 h-4"><use href="/static/svg/icons.svg?v=4#icon-video"></use></svg>
+      <a href="/video" class="flex-1 py-2.5 px-3 rounded-pill bg-ink-900 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+        <i class="fa-solid fa-circle-play text-brand-green"></i>
         <span>টিউটোরিয়াল</span>
       </a>
-      <a href="/history" class="flex-1 py-2.5 px-3 rounded-pill bg-white border border-sage-200 text-ink-900 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-        <svg class="w-4 h-4 text-sage-700"><use href="/static/svg/icons.svg?v=4#icon-history"></use></svg>
+      <a href="/history" class="flex-1 py-2.5 px-3 rounded-pill bg-white border border-sage-200 text-ink-900 text-xs font-bold flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+        <i class="fa-solid fa-clock-rotate-left text-sage-700"></i>
         <span>হিস্ট্রি</span>
       </a>
     </div>
   </section>
 
-  <!-- All Earning Ways (Mining in the Middle, No Highlight) -->
+  <!-- All Earning Ways (Mining Right in the Middle, No Highlight, Vivid FA Icons) -->
   <section class="space-y-2.5 pb-4">
     <div class="flex items-center justify-between px-1">
-      <h2 class="text-base font-bold text-ink-900">আয়ের সকল মাধ্যম</h2>
+      <h2 class="text-base font-extrabold text-ink-900">আয়ের সকল মাধ্যম</h2>
       <span class="text-xs font-semibold text-sage-700"><span class="num">10</span>টি মাধ্যম</span>
     </div>
 
     {% set ways = [
-      ('রেফার ও মাইলস্টোন বোনাস', 'প্রতি সফল রেফার + 50/100 এক্সট্রা বোনাস', '15৳ / রেফার', '/refer', 'icon-refer', 'bg-indigo-600'),
-      ('মাইক্রো টাস্ক', 'সহজ অনলাইন টাস্ক কমপ্লিট করে আয়', 'ডেইলি টাস্ক', '/tasks', 'icon-task', 'bg-emerald-600'),
-      ('জিমেইল সেল (Gmail Sell)', 'ভেরিফাইড জিমেইল বিক্রি করে ইনস্ট্যান্ট টাকা', 'হাই রেট', '/gmail', 'icon-gmail', 'bg-rose-500'),
-      ('এফবি সেল (FB Sell)', 'পুরনো বা মার্কেটিং একাউন্ট সেল করুন', 'ইনস্ট্যান্ট', '/fb', 'icon-fb', 'bg-blue-600'),
-      ('মাইনিং স্টেশন', 'ফ্রি ও প্রসেসর আপগ্রেডে নিয়মিত আয়', '9৳ / 8h', '/mining', 'icon-mining', 'bg-sage-700'),
-      ('ড্রাইভ অফার (Drive Offer)', 'অফার প্যাকেজ বিক্রি করে আকর্ষণীয় কমিশন', 'কমিশন', '/drive', 'icon-drive', 'bg-teal-600'),
-      ('লাকি স্পিন (Spin)', 'প্রতিদিন স্পিন ঘুরিয়ে বোনাস জিতুন', 'ফ্রি বোনাস', '/spin', 'icon-spin', 'bg-amber-500'),
-      ('মিনি গেমস (Games)', 'মজার গেম খেলে পয়েন্ট ও ক্যাশ রিওয়ার্ড', 'রিওয়ার্ড', '/games', 'icon-games', 'bg-violet-600'),
-      ('মিস্ট্রি বক্স (Mystery Box)', 'বক্স খুলে সারপ্রাইজ বোনাস সংগ্রহ করুন', 'সারপ্রাইজ', '/tasks#mystery', 'icon-mystery', 'bg-pink-600'),
-      ('এজেন্ট প্রোগ্রাম', 'টিম ও লোকাল এজেন্ট হিসেবে স্থায়ী কমিশন', 'প্রো কমিশন', '/tasks#agent', 'icon-agent', 'bg-ink-900')
+      ('রেফার ও মাইলস্টোন বোনাস', 'প্রতি সফল রেফার + 50/100 এক্সট্রা বোনাস', '15৳ / রেফার', '/refer',   'fa-solid fa-user-plus',   'linear-gradient(135deg,#4F46E5,#6366F1)'),
+      ('ডেইলি টাস্ক',              'সহজ অনলাইন কাজ করে দ্রুত আয়',              'সহজ কাজ',     '/tasks',   'fa-solid fa-list-check',  'linear-gradient(135deg,#059669,#10B981)'),
+      ('জিমেইল সেল',               'সাময়িক বন্ধ, 3 জানুয়ারি চালু হবে',           '3 জানু',      '/gmail',   'fa-solid fa-envelope',    'linear-gradient(135deg,#E11D48,#F43F5E)'),
+      ('এফবি সেল',                 'ভেরিফাইড ফেসবুক আইডি বিক্রি করুন',           'হাই রেট',     '/fb',      'fa-brands fa-facebook-f', 'linear-gradient(135deg,#1D4ED8,#3B82F6)'),
+      ('মাইনিং স্টেশন',             'ফ্রি ও প্রসেসর আপগ্রেডে নিয়মিত আয়',         '9৳ / 8h',     '/mining',  'fa-solid fa-microchip',   'linear-gradient(135deg,#128564,#10B981)'),
+      ('ড্রাইভ অফার',               'সিম ইন্টারনেট ও মিনিট প্যাক সেল কমিশন',       'শীঘ্রই',      '/drive',   'fa-solid fa-bolt',        'linear-gradient(135deg,#0D9488,#14B8A6)'),
+      ('লাকি স্পিন',                'প্রতিদিন স্পিন ঘুরিয়ে ক্যাশ বোনাস জিতুন',    '2 ফ্রি/দিন',  '/spin',    'fa-solid fa-dharmachakra','linear-gradient(135deg,#D97706,#F59E0B)'),
+      ('মিনি গেমস',                'মজার গেম খেলে পয়েন্ট ও ক্যাশ রিওয়ার্ড',       'শীঘ্রই',      '/games',   'fa-solid fa-gamepad',     'linear-gradient(135deg,#7C3AED,#8B5CF6)'),
+      ('মিস্ট্রি বক্স',             'সিক্রেট কোড দিয়ে সারপ্রাইজ বোনাস আনলক',      'কোড আনলক',    '/mystery', 'fa-solid fa-gift',        'linear-gradient(135deg,#DB2777,#EC4899)'),
+      ('লিডারশিপ প্রোগ্রাম',        'সাপ্তাহিক 6,000৳ বেতন + কমিশন ও গিফট',      'লিডার',       '/agent',   'fa-solid fa-shield-halved','linear-gradient(135deg,#111827,#374151)')
     ] %}
 
-    <div class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/70">
-      {% for title, desc, tag, link, icon_id, bg_cls in ways %}
+    <div class="glass-card divide-y divide-sage-100 overflow-hidden border border-sage-200/75">
+      {% for title, desc, tag, link, fa_cls, grad_bg in ways %}
       <a href="{{ link }}" class="p-3.5 flex items-center justify-between gap-3 hover:bg-sage-50/70 active:bg-sage-50 transition">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-[14px] {{ bg_cls }} text-white shadow-soft flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5"><use href="/static/svg/icons.svg?v=4#{{ icon_id }}"></use></svg>
+          <div style="background: {{ grad_bg }}; color: #FFFFFF;"
+            class="w-11 h-11 rounded-[14px] shadow-sm flex items-center justify-center shrink-0">
+            <i class="{{ fa_cls }} text-lg"></i>
           </div>
           <div class="min-w-0">
             <p class="text-sm font-bold text-ink-900 truncate">{{ title }}</p>
@@ -70,7 +72,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <span class="px-2 py-0.5 rounded-pill bg-sage-100 text-sage-900 text-[10px] font-bold num">{{ tag }}</span>
-          <span class="text-ink-400 font-bold text-lg leading-none">›</span>
+          <i class="fa-solid fa-chevron-right text-[10px] text-ink-400"></i>
         </div>
       </a>
       {% endfor %}
