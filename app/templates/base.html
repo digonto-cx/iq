@@ -71,11 +71,7 @@
       {% if user is defined and user %}
       <a href="/profile" class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 relative z-10 active:scale-[0.98] transition">
         <div class="w-11 h-11 rounded-full overflow-hidden ring-2 ring-white/80 bg-sage-900 flex items-center justify-center font-english font-extrabold shrink-0">
-          {% if user.avatar_url %}
-          <img src="{{ user.avatar_url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover" />
-          {% else %}
-          {{ user.full_name[0]|upper }}
-          {% endif %}
+          <img src="{{ user.avatar_url or 'https://i.ibb.co.com/dshPb8VF/file-0000000044fc92118c287518b4f7f443.png' }}" alt="{{ user.full_name }}" class="w-full h-full object-cover" />
         </div>
         <div class="min-w-0 flex-1">
           <p class="text-sm font-bold truncate">{{ user.full_name }}</p>

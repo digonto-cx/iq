@@ -6,16 +6,7 @@
   <section class="pt-3 pb-1 flex flex-col items-center text-center">
     <div class="relative">
       <div class="w-24 h-24 rounded-full bg-surface ring-4 ring-white shadow-glass overflow-hidden flex items-center justify-center">
-        {% if user.avatar_url %}
-        <img id="profile-avatar-img" src="{{ user.avatar_url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover" />
-        {% else %}
-        <img id="profile-avatar-img" src="" alt="" class="hidden w-full h-full object-cover" />
-        <span id="profile-avatar-fallback"
-          style="background: linear-gradient(135deg,#128564,#10B981);"
-          class="w-full h-full text-white font-english font-extrabold text-3xl flex items-center justify-center">
-          {{ user.full_name[0]|upper }}
-        </span>
-        {% endif %}
+        <img id="profile-avatar-img" src="{{ user.avatar_url or 'https://i.ibb.co.com/dshPb8VF/file-0000000044fc92118c287518b4f7f443.png' }}" alt="{{ user.full_name }}" class="w-full h-full object-cover" />
       </div>
 
       <label for="avatar-upload-input" aria-label="Change avatar"

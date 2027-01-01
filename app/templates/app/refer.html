@@ -124,11 +124,7 @@
         <div class="relative">
           <span class="absolute -inset-1.5 rounded-full bg-brand-green/25 animate-ping"></span>
           <div class="relative w-14 h-14 rounded-full ring-4 ring-white shadow-glass overflow-hidden bg-sage-700 text-white flex items-center justify-center font-english font-extrabold text-xl">
-            {% if user.avatar_url %}
-            <img src="{{ user.avatar_url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover" />
-            {% else %}
-            {{ user.full_name[0]|upper }}
-            {% endif %}
+            <img src="{{ user.avatar_url or 'https://i.ibb.co.com/dshPb8VF/file-0000000044fc92118c287518b4f7f443.png' }}" alt="{{ user.full_name }}" class="w-full h-full object-cover" />
           </div>
         </div>
         <span class="mt-1 px-2 py-0.5 rounded-pill bg-ink-900 text-white text-[9px] font-bold shadow-sm">আপনি</span>
@@ -142,11 +138,7 @@
           {% set m = net_nodes[i] %}
           <div class="relative">
             <div class="w-11 h-11 rounded-full ring-2 ring-white shadow-soft overflow-hidden {{ 'bg-sage-700' if m.is_valid else 'bg-red-400' }} text-white flex items-center justify-center font-english font-bold text-sm">
-              {% if m.member_avatar %}
-              <img src="{{ m.member_avatar }}" alt="{{ m.member_name }}" class="w-full h-full object-cover" />
-              {% else %}
-              {{ m.member_name[0]|upper }}
-              {% endif %}
+              <img src="{{ m.member_avatar or 'https://i.ibb.co.com/dshPb8VF/file-0000000044fc92118c287518b4f7f443.png' }}" alt="{{ m.member_name }}" class="w-full h-full object-cover" />
             </div>
             <span class="w-4 h-4 rounded-full border-2 border-white {{ 'bg-brand-green' if m.is_valid else 'bg-red-500' }} text-white text-[8px] font-bold flex items-center justify-center absolute -bottom-0.5 -right-0.5">
               {{ '✓' if m.is_valid else '!' }}
@@ -249,11 +241,7 @@
         <div class="p-3.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 {{ 'bg-sage-700' if log.is_valid else 'bg-red-400' }} text-white font-english font-bold flex items-center justify-center">
-              {% if log.member_avatar %}
-              <img src="{{ log.member_avatar }}" alt="{{ log.member_name }}" class="w-full h-full object-cover" />
-              {% else %}
-              {{ log.member_name[0]|upper }}
-              {% endif %}
+              <img src="{{ log.member_avatar or 'https://i.ibb.co.com/dshPb8VF/file-0000000044fc92118c287518b4f7f443.png' }}" alt="{{ log.member_name }}" class="w-full h-full object-cover" />
             </div>
             <div class="min-w-0">
               <p class="text-sm font-bold text-ink-900 truncate">{{ log.member_name }}</p>
