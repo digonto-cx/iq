@@ -581,3 +581,67 @@ async def update_mining_master(payload: MiningMasterUpdate, admin: dict = Depend
     }).eq("id", 1).execute()
     state_lbl = "চালু" if payload.mining_buy_enabled else "বন্ধ"
     return {"ok": True, "message": f"মাইনিং ক্রয় মাস্টার সুইচ {state_lbl} করা হয়েছে!"}
+
+
+class AdminBalancePayload(BaseModel):
+    mode: str = "credit"   # "credit" | "debit"
+    amount: float
+    note: str = ""
+
+
+@router.post("/users/{user_id}/balance")
+async def admin_adjust_balance(user_id: str, payload: AdminBalancePayload, admin: dict = Depends(require_admin)):
+    if payload.mode not in ("credit", "debit") or payload.amount <= 0:
+        raise HTTPException(status_code=400, detail="সঠিক পরিমাণ দিন।")
+    db = get_db()
+    u_res = db.table("users").select("balance, total_earned").eq("id", user_id).limit(1).execute()
+    if not u_res.data:
+        raise HTTPException(status_code=404, detail="ইউজার পাওয়া যায়নি।")
+    u = u_res.data[0]
+    cur_bal = float(u["balance"])
+    cur_tot = float(u["total_earned"])
+    amt = float(payload.amount)
+
+    if payload.mode == "credit":
+        new_bal = cur_bal + amt
+        new_tot = cur_tot + amt
+        desc = payload.note.strip() or "অ্যাডমিন বোনাস অ্যাড"
+        msg = f"+{amt:g}৳ যোগ হয়েছে! নতুন ব্যালেন্স: {new_bal:.2f}৳"
+    else:
+        new_bal = max(0.0, cur_bal - amt)
+        new_tot = cur_tot
+        desc = payload.note.strip() or "অ্যাডমিন ব্যালেন্স সমন্বয়"
+        msg = f"-{amt:g}৳ বিয়োগ হয়েছে! নতুন ব্যালেন্স: {new_bal:.2f}৳"
+
+    db.table("users").update({"balance": new_bal, "total_earned": new_tot}).eq("id", user_id).execute()
+    db.table("transactions").insert({
+        "user_id": user_id,
+        "tx_type": "admin_adjust",
+        "amount": amt,
+        "direction": payload.mode,
+        "description": desc,
+        "status": "completed"
+    }).execute()
+    return {"ok": True, "message": msg}
+
+
+@router.post("/users/{user_id}/toggle-ban")
+async def admin_toggle_ban(user_id: str, admin: dict = Depends(require_admin)):
+    if user_id == admin["id"]:
+        raise HTTPException(status_code=400, detail="নিজের অ্যাডমিন একাউন্ট ব্যান করা যাবে না।")
+    db = get_db()
+    u_res = db.table("users").select("is_active").eq("id", user_id).limit(1).execute()
+    if not u_res.data:
+        raise HTTPException(status_code=404, detail="ইউজার পাওয়া যায়নি।")
+    new_state = not bool(u_res.data[0].get("is_active", True))
+    db.table("users").update({"is_active": new_state}).eq("id", user_id).execute()
+    lbl = "Unban (সক্রিয়)" if new_state else "Ban"
+    return {"ok": True, "is_active": new_state, "message": f"ইউজার {lbl} করা হয়েছে।"}
+
+
+@router.delete("/users/{user_id}")
+async def admin_delete_user(user_id: str, admin: dict = Depends(require_admin)):
+    if user_id == admin["id"]:
+        raise HTTPException(status_code=400, detail="নিজের অ্যাডমিন একাউন্ট ডিলিট করা যাবে না।")
+    get_db().table("users").delete().eq("id", user_id).execute()
+    return {"ok": True, "message": "ইউজার ডিলিট করা হয়েছে।"}

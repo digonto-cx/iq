@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}ইউজার ম্যানেজার — Admin | InspireQ{% endblock %}
+
+{% block content %}
+  {% set default_av = 'https://i.ibb.co.com/dshPb8VF/file-0000000044fc92118c287518b4f7f443.png' %}
+
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/admin" class="w-9 h-9 rounded-full bg-surface border border-sage-200 flex items-center justify-center text-ink-900">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+      </a>
+      <div>
+        <h1 class="text-lg font-extrabold text-ink-900 leading-tight">ইউজার ম্যানেজার</h1>
+        <p class="text-[11px] text-ink-400">প্রতি পেজে <span class="num">50</span> জন • সার্চ, ব্যালেন্স, ব্যান ও ডিলিট</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-sage-100 text-sage-900 text-xs font-extrabold">
+      {{ total_count }} Users
+    </span>
+  </section>
+
+  <!-- Search Form -->
+  <form method="GET" action="/admin/user" class="flex items-center gap-2">
+    <div class="relative flex-1">
+      <i class="fa-solid fa-magnifying-glass text-ink-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+      <input type="text" name="q" value="{{ q }}" placeholder="নাম, জিমেইল বা রেফার কোড লিখুন..."
+        class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-surface border border-sage-200 focus:border-sage-700 outline-none text-sm shadow-soft" />
+    </div>
+    <button type="submit" class="px-4 py-2.5 rounded-2xl bg-ink-900 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+      সার্চ
+    </button>
+    {% if q %}
+    <a href="/admin/user" class="px-3 py-2.5 rounded-2xl bg-red-50 text-red-600 text-xs font-bold">✕</a>
+    {% endif %}
+  </form>
+
+  <!-- User List (50 per page) -->
+  <section class="space-y-2.5">
+    {% for u in users %}
+    {% set is_active = u.is_active if u.is_active is not none else true %}
+    <div class="glass-card p-3.5 border border-sage-200/80 space-y-2.5 {{ 'opacity-70 border-red-200' if not is_active else '' }}">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="{{ u.avatar_url or default_av }}" alt="{{ u.full_name }}"
+            class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm shrink-0 bg-sage-50" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <p class="text-sm font-bold text-ink-900 truncate">{{ u.full_name }}</p>
+              {% if u.role == 'admin' %}
+              <span class="en px-1.5 py-0.5 rounded-pill bg-ink-900 text-white text-[9px] font-bold">ADMIN</span>
+              {% endif %}
+              <span class="en px-1.5 py-0.5 rounded-pill text-[9px] font-bold {{ 'bg-emerald-100 text-emerald-800' if is_active else 'bg-red-100 text-red-700' }}">
+                {{ 'ACTIVE' if is_active else 'BANNED' }}
+              </span>
+            </div>
+            <p class="en text-[11px] text-ink-400 truncate">{{ u.email }}</p>
+            <p class="en text-[10px] text-ink-600 mt-0.5">
+              Ref: <strong>{{ u.refer_code }}</strong> • Valid: <strong class="num">{{ u.valid_refer_count or 0 }}</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0">
+          <p class="num text-base font-extrabold text-sage-700">{{ "%.2f"|format(u.balance or 0) }}৳</p>
+          <p class="num text-[9px] text-ink-400">{{ (u.created_at or '')[:10] }}</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Add Balance, Ban/Unban, Delete -->
+      <div class="grid grid-cols-3 gap-2 pt-1 border-t border-sage-100 text-xs">
+        <button type="button"
+          class="open-bal-btn py-2 rounded-xl bg-sage-700 text-white font-bold flex items-center justify-center gap-1 active:scale-95 transition"
+          data-uid="{{ u.id }}"
+          data-name="{{ u.full_name }}"
+          data-balance="{{ '%.2f'|format(u.balance or 0) }}">
+          <i class="fa-solid fa-plus text-[10px]"></i>
+          <span>ব্যালেন্স</span>
+        </button>
+
+        {% if u.id != user.id %}
+        <button type="button" onclick="toggleBanUser('{{ u.id }}', {{ 'true' if is_active else 'false' }})"
+          class="py-2 rounded-xl {{ 'bg-amber-100 text-amber-800' if is_active else 'bg-emerald-100 text-emerald-800' }} font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+          <i class="fa-solid {{ 'fa-ban' if is_active else 'fa-circle-check' }} text-[10px]"></i>
+          <span>{{ 'Ban' if is_active else 'Unban' }}</span>
+        </button>
+
+        <button type="button" onclick="deleteUser('{{ u.id }}', '{{ u.email }}')"
+          class="py-2 rounded-xl bg-red-50 text-red-600 font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+          <i class="fa-solid fa-trash text-[10px]"></i>
+          <span>Delete</span>
+        </button>
+        {% else %}
+        <span class="col-span-2 py-2 rounded-xl bg-sage-50 text-ink-400 text-center font-semibold">বর্তমান অ্যাডমিন</span>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="glass-card p-8 text-center text-sm text-ink-400">
+      কোনো ইউজার পাওয়া যায়নি।
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- Pagination: Prev / Next (50 users per page) -->
+  {% if total_pages > 1 %}
+  <nav class="flex items-center justify-between pt-2 pb-4 gap-2">
+    {% if page > 1 %}
+    <a href="/admin/user?page={{ page - 1 }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+      class="px-4 py-2.5 rounded-pill bg-surface border border-sage-200 text-ink-900 text-xs font-bold shadow-sm active:scale-95 transition">
+      ← Prev
+    </a>
+    {% else %}
+    <span class="px-4 py-2.5 rounded-pill bg-sage-50 text-ink-400 text-xs font-bold">← Prev</span>
+    {% endif %}
+
+    <span class="num text-xs font-extrabold text-ink-600">
+      Page {{ page }} / {{ total_pages }}
+    </span>
+
+    {% if page < total_pages %}
+    <a href="/admin/user?page={{ page + 1 }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+      class="px-4 py-2.5 rounded-pill bg-ink-900 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+      Next →
+    </a>
+    {% else %}
+    <span class="px-4 py-2.5 rounded-pill bg-sage-50 text-ink-400 text-xs font-bold">Next →</span>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <!-- Add / Deduct Balance Modal -->
+  <div id="bal-modal" class="fixed inset-0 bg-ink-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-surface rounded-[28px] p-6 shadow-2xl space-y-4 border border-sage-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-ink-900">ব্যালেন্স অ্যাড / বিয়োগ</h3>
+          <p id="bal-user-label" class="text-xs text-ink-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeBalModal()" class="w-8 h-8 rounded-full bg-sage-50 text-ink-600">✕</button>
+      </div>
+
+      <form id="bal-form" class="space-y-3">
+        <input type="hidden" id="bal-uid" />
+        <div class="grid grid-cols-2 gap-2">
+          <label class="cursor-pointer flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+            <input type="radio" name="bal-mode" value="credit" checked class="accent-emerald-600" />
+            <span>যোগ (+)</span>
+          </label>
+          <label class="cursor-pointer flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
+            <input type="radio" name="bal-mode" value="debit" class="accent-red-600" />
+            <span>বিয়োগ (-)</span>
+          </label>
+        </div>
+        <input type="number" id="bal-amount" min="1" step="0.01" required placeholder="টাকার পরিমাণ (৳)"
+          class="num w-full px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-base font-bold" />
+        <input type="text" id="bal-note" placeholder="কারণ / নোট (ঐচ্ছিক)"
+          class="w-full px-4 py-2.5 rounded-2xl bg-sage-50 border border-sage-200 focus:bg-white focus:border-sage-700 outline-none text-sm" />
+        <button type="submit" id="bal-submit-btn" class="w-full py-3.5 rounded-pill bg-sage-700 text-white font-bold shadow-glow">
+          আপডেট করুন
+        </button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const balModal = document.getElementById('bal-modal');
+
+  function closeBalModal() {
+    balModal.classList.add('hidden');
+  }
+
+  document.querySelectorAll('.open-bal-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById('bal-uid').value = btn.dataset.uid;
+      document.getElementById('bal-user-label').textContent = `${btn.dataset.name} • বর্তমান: ${btn.dataset.balance}৳`;
+      document.getElementById('bal-amount').value = '';
+      document.getElementById('bal-note').value = '';
+      balModal.classList.remove('hidden');
+    });
+  });
+
+  document.getElementById('bal-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const uid = document.getElementById('bal-uid').value;
+    const mode = document.querySelector('input[name="bal-mode"]:checked').value;
+    const amount = Number(document.getElementById('bal-amount').value);
+    const note = document.getElementById('bal-note').value.trim();
+
+    const btn = document.getElementById('bal-submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'আপডেট হচ্ছে...';
+
+    const res = await fetch(`/api/admin/users/${uid}/balance`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, amount, note })
+    });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) {
+      setTimeout(() => location.reload(), 600);
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'আপডেট করুন';
+    }
+  });
+
+  async function toggleBanUser(uid, currentlyActive) {
+    const label = currentlyActive ? 'Ban' : 'Unban';
+    if (!confirm(`এই ইউজারকে ${label} করতে চান?`)) return;
+    const res = await fetch(`/api/admin/users/${uid}/toggle-ban`, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 500);
+  }
+
+  async function deleteUser(uid, email) {
+    if (!confirm(`${email} একাউন্টটি স্থায়ীভাবে ডিলিট করবেন?`)) return;
+    const res = await fetch(`/api/admin/users/${uid}`, { method: 'DELETE' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 500);
+  }
+</script>
+{% endblock %}

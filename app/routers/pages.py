@@ -663,3 +663,38 @@ async def gmail_page(request: Request):
         "icon_id": "icon-gmail",
         "icon_bg": "bg-rose-500",
     })
+
+
+@router.get("/admin/user", response_class=HTMLResponse)
+async def admin_users_page(request: Request, q: str = "", page: int = 1):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+
+    import math
+    db = get_db()
+    per_page = 50
+    page = max(1, page)
+    offset = (page - 1) * per_page
+    search = q.strip()
+
+    query = db.table("users").select("id, full_name, email, role, balance, refer_code, valid_refer_count, avatar_url, is_active, created_at", count="exact")
+    if search:
+        safe_q = search.replace(",", " ")
+        query = query.or_(f"full_name.ilike.%{safe_q}%,email.ilike.%{safe_q}%,refer_code.ilike.%{safe_q}%")
+
+    res = query.order("created_at", desc=True).range(offset, offset + per_page - 1).execute()
+    users_list = res.data or []
+    total_count = res.count if res.count is not None else len(users_list)
+    total_pages = max(1, math.ceil(total_count / per_page))
+
+    return templates.TemplateResponse("admin/users.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "users": users_list,
+        "q": search,
+        "page": page,
+        "total_count": total_count,
+        "total_pages": total_pages,
+    })
