@@ -55,8 +55,8 @@
         {% set anav = [
           ('টাস্ক', '/admin/task', 'icon-task', 'bg-emerald-600'),
           ('সেটিংস', '/admin/settings', 'icon-agent', 'bg-ink-900'),
-          ('আপডেট পোস্ট', '/update', 'icon-update', 'bg-amber-500'),
-          ('উইথড্র', '#withdrawals', 'icon-withdraw', 'bg-brand-green'),
+          ('সাবমিশন', '/admin/submiton', 'icon-update', 'bg-amber-500'),
+          ('উইথড্র', '/admin/withdraw', 'icon-withdraw', 'bg-brand-green'),
           ('অর্ডার', '#orders', 'icon-mining', 'bg-sage-700'),
           ('মাইলস্টোন', '#milestones', 'icon-refer', 'bg-indigo-600'),
           ('লিডারশিপ', '#leadership', 'icon-channel', 'bg-blue-600'),
@@ -76,7 +76,7 @@
 
   <!-- Pending Task Submissions Shortcut -->
   {% if stats.pending_tasks_count > 0 %}
-  <a href="/admin/task" class="rounded-2xl p-4 bg-amber-50 border border-amber-200 flex items-center justify-between active:scale-[0.99] transition">
+  <a href="/admin/submiton" class="rounded-2xl p-4 bg-amber-50 border border-amber-200 flex items-center justify-between active:scale-[0.99] transition">
     <div>
       <p class="text-sm font-extrabold text-amber-900"><span class="num">{{ stats.pending_tasks_count }}</span>টি পেন্ডিং টাস্ক প্রুফ আছে</p>
       <p class="text-xs text-amber-700">রিভিউ করতে টাস্ক ম্যানেজারে যান</p>

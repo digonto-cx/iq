@@ -546,3 +546,54 @@ async def agent_leadership_page(request: Request):
         "settings": _get_settings(db),
         "my_application": my_app,
     })
+
+
+
+@router.get("/admin/submiton", response_class=HTMLResponse)
+async def admin_submissions_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+    db = get_db()
+    pending_subs = (
+        db.table("task_submissions")
+        .select("*, users(full_name), tasks(title)")
+        .eq("status", "pending")
+        .order("created_at", desc=True)
+        .execute().data or []
+    )
+    return templates.TemplateResponse("admin/submissions.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "pending_subs": pending_subs,
+    })
+
+
+@router.get("/admin/withdraw", response_class=HTMLResponse)
+async def admin_withdraw_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+    db = get_db()
+    pending_withdrawals = (
+        db.table("withdrawals")
+        .select("*, users(full_name)")
+        .eq("status", "pending")
+        .order("created_at", desc=True)
+        .execute().data or []
+    )
+    # Count how many times each user was previously rejected
+    rej_rows = db.table("withdrawals").select("user_id").eq("status", "rejected").execute().data or []
+    reject_counts = {}
+    for r in rej_rows:
+        uid = r["user_id"]
+        reject_counts[uid] = reject_counts.get(uid, 0) + 1
+
+    return templates.TemplateResponse("admin/withdrawals.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "pending_withdrawals": pending_withdrawals,
+        "reject_counts": reject_counts,
+    })

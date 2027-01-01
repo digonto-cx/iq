@@ -384,6 +384,77 @@ async def delete_task(task_id: int, admin: dict = Depends(require_admin)):
     return {"ok": True, "message": "টাস্ক ডিলিট হয়েছে।"}
 
 
+@router.post("/task-submissions/bulk-approve")
+async def bulk_approve_task_submissions(admin: dict = Depends(require_admin)):
+    import random
+    db = get_db()
+    subs = (
+        db.table("task_submissions")
+        .select("*, tasks(title)")
+        .eq("status", "pending")
+        .execute().data or []
+    )
+    if not subs:
+        raise HTTPException(status_code=400, detail="কোনো পেন্ডিং সাবমিশন নেই।")
+
+    total = len(subs)
+    now = datetime.now(timezone.utc).isoformat()
+
+    # Exact 1% auto-reject selection (when >= 100 items -> exact round(1%); otherwise 1% chance per item)
+    reject_ids = set()
+    if total >= 100:
+        reject_count = max(1, round(total * 0.01))
+        reject_ids = {s["id"] for s in random.sample(subs, reject_count)}
+    else:
+        for s in subs:
+            if random.random() < 0.01:
+                reject_ids.add(s["id"])
+
+    approved_count = 0
+    rejected_count = 0
+    user_cache = {}
+
+    for sub in subs:
+        sid = sub["id"]
+        if sid in reject_ids:
+            db.table("task_submissions").update({"status": "rejected", "reviewed_at": now}).eq("id", sid).execute()
+            rejected_count += 1
+            continue
+
+        uid = sub["user_id"]
+        if uid not in user_cache:
+            u_res = db.table("users").select("balance, total_earned").eq("id", uid).limit(1).execute()
+            if u_res.data:
+                user_cache[uid] = {
+                    "balance": float(u_res.data[0]["balance"]),
+                    "total_earned": float(u_res.data[0]["total_earned"]),
+                }
+        if uid in user_cache:
+            amt = float(sub["reward_amount"])
+            user_cache[uid]["balance"] += amt
+            user_cache[uid]["total_earned"] += amt
+            db.table("users").update(user_cache[uid]).eq("id", uid).execute()
+            t_title = (sub.get("tasks") or {}).get("title") or "Task"
+            db.table("transactions").insert({
+                "user_id": uid,
+                "tx_type": "task",
+                "amount": amt,
+                "direction": "credit",
+                "description": f"টাস্ক সম্পন্ন: {t_title}",
+                "status": "completed",
+            }).execute()
+
+        db.table("task_submissions").update({"status": "approved", "reviewed_at": now}).eq("id", sid).execute()
+        approved_count += 1
+
+    return {
+        "ok": True,
+        "approved": approved_count,
+        "rejected": rejected_count,
+        "message": f"{approved_count}টি Approved এবং {rejected_count}টি (1%) Auto Rejected হয়েছে!"
+    }
+
+
 @router.post("/task-submissions/{sub_id}/{action}")
 async def review_task_submission(sub_id: str, action: str, admin: dict = Depends(require_admin)):
     if action not in ("approve", "reject"):

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}টাস্ক সাবমিশন — Admin | InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/admin" class="w-9 h-9 rounded-full bg-surface border border-sage-100 flex items-center justify-center text-ink-900">←</a>
+      <div>
+        <h1 class="text-lg font-extrabold text-ink-900">টাস্ক সাবমিশন</h1>
+        <p class="text-[11px] text-ink-400">শুধুমাত্র পেন্ডিং প্রুফ তালিকা</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-amber-100 text-amber-800 text-xs font-extrabold">
+      {{ pending_subs|length }} Pending
+    </span>
+  </section>
+
+  <!-- Bulk Approve CTA (with 1% Auto Reject) -->
+  {% if pending_subs %}
+  <div class="glass-card p-4 border border-sage-200 space-y-2.5">
+    <div class="flex items-center justify-between text-xs">
+      <span class="font-bold text-ink-900">বাল্ক অ্যাকশন</span>
+      <span class="px-2 py-0.5 rounded-pill bg-sage-100 text-sage-900 text-[10px] font-bold">1% Auto Reject</span>
+    </div>
+    <button type="button" id="bulk-approve-btn" onclick="bulkApproveAll()"
+      class="w-full py-3.5 rounded-pill bg-gradient-to-r from-sage-700 to-brand-green text-white font-extrabold text-sm shadow-glow active:scale-[0.99] transition">
+      Bulk Approve All (<span class="num">{{ pending_subs|length }}</span>) • 1% Auto Reject
+    </button>
+  </div>
+  {% endif %}
+
+  <!-- Pending Submissions List -->
+  <section class="space-y-3 pb-4">
+    {% for s in pending_subs %}
+    <div class="glass-card p-4 border border-sage-200/80 space-y-2.5 text-xs">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-ink-900 truncate">{{ s.users.full_name if s.users else 'User' }}</p>
+          <p class="text-ink-600 font-semibold truncate">{{ s.tasks.title if s.tasks else 'Task' }}</p>
+          <p class="num text-[10px] text-ink-400 mt-0.5">{{ s.created_at[:10] }} • {{ s.created_at[11:16] }}</p>
+        </div>
+        <span class="num shrink-0 px-2.5 py-1 rounded-pill bg-emerald-100 text-emerald-800 font-extrabold text-xs">
+          +{{ s.reward_amount|int }}৳
+        </span>
+      </div>
+
+      {% if s.proof_url %}
+      <a href="{{ s.proof_url }}" target="_blank" class="block">
+        <img src="{{ s.proof_url }}" alt="Proof" loading="lazy" class="w-full max-h-48 object-cover rounded-2xl border border-sage-200" />
+      </a>
+      {% else %}
+      <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-semibold">
+        Dummy Fallback Submit (No ImgBB Image)
+      </div>
+      {% endif %}
+
+      <div class="flex gap-2 pt-0.5">
+        <button type="button" onclick="reviewSub('{{ s.id }}', 'approve')" class="flex-1 py-2.5 rounded-xl bg-sage-700 text-white font-bold active:scale-95 transition">Approve</button>
+        <button type="button" onclick="reviewSub('{{ s.id }}', 'reject')" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-bold active:scale-95 transition">Reject</button>
+      </div>
+    </div>
+    {% else %}
+    <div class="glass-card p-8 text-center text-sm text-ink-400">
+      কোনো পেন্ডিং টাস্ক সাবমিশন নেই।
+    </div>
+    {% endfor %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function reviewSub(subId, action) {
+    const res = await fetch(`/api/admin/task-submissions/${subId}/${action}`, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 550);
+  }
+
+  async function bulkApproveAll() {
+    if (!confirm('সব পেন্ডিং টাস্ক Bulk Approve করবেন? (প্রায় 1% অটো রিজেক্ট হবে)')) return;
+    const btn = document.getElementById('bulk-approve-btn');
+    btn.disabled = true;
+    btn.textContent = 'প্রসেসিং হচ্ছে...';
+
+    try {
+      const res = await fetch('/api/admin/task-submissions/bulk-approve', { method: 'POST' });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || 'ব্যর্থ হয়েছে');
+      window.iqToast(d.message, 'success');
+      setTimeout(() => location.reload(), 1000);
+    } catch (err) {
+      window.iqToast(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = 'Bulk Approve All';
+    }
+  }
+</script>
+{% endblock %}
