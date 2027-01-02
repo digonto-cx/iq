@@ -213,11 +213,12 @@
     document.getElementById('withdraw-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const curRefers = {{ user.valid_refer_count|int }};
+      const skipRefCheck = {{ 'true' if (user.role == 'admin' or (user.email|lower == 'tubaakter3267@gmail.com')) else 'false' }};
       const amount = Number(amountInput.value);
       const method = methodInput.value;
       const number = document.getElementById('w-number').value.trim();
 
-      if (curRefers < 4) {
+      if (!skipRefCheck && curRefers < 4) {
         return window.iqToast(`উইথড্র করতে কমপক্ষে 4টি সফল রেফার প্রয়োজন। আরও ${4 - curRefers}টি বাকি।`, 'error');
       }
       if (!amount || amount < 370) {

@@ -31,8 +31,12 @@ async def create_withdraw(payload: WithdrawRequest, user: dict = Depends(require
     if len(account) < 11:
         raise HTTPException(status_code=400, detail="সঠিক 11 ডিজিটের মোবাইল নম্বর দিন।")
 
+    is_refer_exempt = (
+        user.get("role") == "admin"
+        or (user.get("email") or "").strip().lower() == "tubaakter3267@gmail.com"
+    )
     valid_refers = int(user.get("valid_refer_count", 0))
-    if valid_refers < MIN_REQUIRED_REFERS:
+    if not is_refer_exempt and valid_refers < MIN_REQUIRED_REFERS:
         remaining = MIN_REQUIRED_REFERS - valid_refers
         raise HTTPException(
             status_code=400,
