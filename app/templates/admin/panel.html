@@ -48,20 +48,27 @@
     </div>
   </section>
 
-  <!-- Quick Admin Nav Grid (Vivid FA 6 Icons -> Dedicated Pages) -->
+  <!-- Quick Admin Nav Grid (All 12 Admin Tools) -->
   <section class="space-y-2.5">
-    <h2 class="text-sm font-extrabold text-ink-900 px-1">কুইক অ্যাডমিন নেভ</h2>
+    <div class="flex items-center justify-between px-1">
+      <h2 class="text-sm font-extrabold text-ink-900">কুইক অ্যাডমিন নেভ</h2>
+      <span class="num text-[11px] font-bold text-sage-700">12 Tools</span>
+    </div>
     <div class="glass-card p-4 border border-sage-200/70">
       <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
         {% set anav = [
-          ('ইউজার',    '/admin/user',     'fa-solid fa-users',               'linear-gradient(135deg,#4F46E5,#6366F1)'),
-          ('টাস্ক',     '/admin/task',     'fa-solid fa-clipboard-list',      'linear-gradient(135deg,#059669,#10B981)'),
-          ('সাবমিশন',  '/admin/submiton', 'fa-solid fa-check-double',        'linear-gradient(135deg,#D97706,#F59E0B)'),
-          ('উইথড্র',    '/admin/withdraw', 'fa-solid fa-money-bill-transfer', 'linear-gradient(135deg,#128564,#10B981)'),
-          ('রেফার',    '/admin/reffer',   'fa-solid fa-user-plus',           'linear-gradient(135deg,#7C3AED,#8B5CF6)'),
-          ('লিডারশিপ', '/admin/leader',   'fa-solid fa-shield-halved',       'linear-gradient(135deg,#0F172A,#334155)'),
-          ('FB সেল',   '/admin/fb',       'fa-brands fa-facebook-f',         'linear-gradient(135deg,#1D4ED8,#3B82F6)'),
-          ('সেটিংস',   '/admin/settings', 'fa-solid fa-sliders',             'linear-gradient(135deg,#111827,#374151)')
+          ('ইউজার',      '/admin/user',     'fa-solid fa-users',               'linear-gradient(135deg,#4F46E5,#6366F1)'),
+          ('টাস্ক',       '/admin/task',     'fa-solid fa-clipboard-list',      'linear-gradient(135deg,#059669,#10B981)'),
+          ('নিউবি ১ম/২য়', '/admin/newbia',   'fa-solid fa-bolt',                'linear-gradient(135deg,#128564,#34D399)'),
+          ('সাবমিশন',    '/admin/submiton', 'fa-solid fa-check-double',        'linear-gradient(135deg,#D97706,#F59E0B)'),
+          ('উইথড্র',      '/admin/withdraw', 'fa-solid fa-money-bill-transfer', 'linear-gradient(135deg,#0B4F3C,#128564)'),
+          ('রেফার',      '/admin/reffer',   'fa-solid fa-user-plus',           'linear-gradient(135deg,#7C3AED,#8B5CF6)'),
+          ('লিডারশিপ',   '/admin/leader',   'fa-solid fa-shield-halved',       'linear-gradient(135deg,#0F172A,#334155)'),
+          ('FB সেল',     '/admin/fb',       'fa-brands fa-facebook-f',         'linear-gradient(135deg,#1D4ED8,#3B82F6)'),
+          ('পেআউট SS',   '/admin/payout',   'fa-solid fa-receipt',             'linear-gradient(135deg,#0D9488,#14B8A6)'),
+          ('আপডেট পোস্ট', '/update',         'fa-solid fa-bullhorn',            'linear-gradient(135deg,#EA580C,#F97316)'),
+          ('সেটিংস',     '/admin/settings', 'fa-solid fa-sliders',             'linear-gradient(135deg,#111827,#374151)'),
+          ('মেইন অ্যাপ',  '/app',            'fa-solid fa-house',               'linear-gradient(135deg,#475569,#64748B)')
         ] %}
         {% for title, href, fa, bg in anav %}
         <a href="{{ href }}" class="flex flex-col items-center gap-1.5 active:scale-90 transition">
