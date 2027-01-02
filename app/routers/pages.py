@@ -776,3 +776,15 @@ async def admin_refer_page(request: Request):
         "logs": logs,
         "stats": stats,
     })
+
+
+@router.get("/admin/payout", response_class=HTMLResponse)
+async def admin_payout_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+    return templates.TemplateResponse("admin/payout.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(get_db()),
+    })

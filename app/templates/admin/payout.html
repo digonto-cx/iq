@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Payout Report — InspireQ</title>
+  <link rel="icon" type="image/svg+xml" href="/static/svg/logo-iq.svg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/static/css/output.css?v=6" />
+</head>
+<body class="ambient-bg min-h-screen text-ink-900 px-5 py-6">
+
+  <div class="max-w-md mx-auto space-y-6">
+
+    <!-- Admin Input Controls (Tap "SS Mode" to hide for clean screenshot) -->
+    <div id="payout-controls" class="space-y-3 pb-4 border-b border-sage-200/80">
+      <div class="flex items-center justify-between">
+        <a href="/admin" class="inline-flex items-center gap-2 text-xs font-bold text-ink-600 hover:text-ink-900">
+          <i class="fa-solid fa-chevron-left"></i>
+          <span>অ্যাডমিন প্যানেল</span>
+        </a>
+        <button type="button" onclick="toggleSSMode(true)"
+          class="px-3.5 py-1.5 rounded-pill bg-ink-900 text-white text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition">
+          <i class="fa-solid fa-camera text-[10px]"></i>
+          <span>SS Mode</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input type="number" id="payout-users-input" min="10" value="250" placeholder="User সংখ্যা (যেমন: 250)"
+            class="num w-full px-4 py-3 rounded-2xl bg-surface border border-sage-200 focus:border-sage-700 outline-none text-base font-extrabold text-ink-900" />
+          <span class="en text-[11px] font-bold text-ink-400 absolute right-3.5 top-1/2 -translate-y-1/2">× 403৳</span>
+        </div>
+        <button type="button" onclick="generateReport()"
+          style="background: linear-gradient(135deg,#0B4F3C,#128564);"
+          class="px-5 py-3 rounded-2xl text-white text-xs font-extrabold shadow-glow active:scale-95 transition">
+          Generate
+        </button>
+      </div>
+    </div>
+
+    <!-- CARDLESS OFFICIAL PAYOUT REPORT (Screenshot Zone) -->
+    <section id="payout-report" class="space-y-6 pt-1" onclick="handleReportTap()">
+
+      <!-- Report Brand Header -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="/static/svg/logo-iq.svg" alt="iQ" class="w-10 h-10 rounded-2xl shadow-soft" />
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-english font-extrabold text-lg text-ink-900">Inspire<span class="text-sage-700">Q</span></span>
+              <i class="fa-solid fa-circle-check text-brand-green text-xs"></i>
+            </div>
+            <p class="en text-[10px] font-bold text-ink-400 uppercase tracking-wider">Automated Payout Batch</p>
+          </div>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-pill bg-emerald-100/90 text-emerald-800 text-[11px] font-extrabold">
+          <span class="w-2 h-2 rounded-full bg-brand-green"></span>
+          <span>COMPLETED</span>
+        </span>
+      </div>
+
+      <!-- Main Preview Headline -->
+      <div class="space-y-2 py-1">
+        <p class="text-lg sm:text-xl font-extrabold text-ink-900 leading-relaxed">
+          সফলভাবে গত <span class="num text-sage-700">6</span> ঘন্টায়
+          <span id="rep-total-users" class="num text-sage-700 underline decoration-sage-300 decoration-2 underline-offset-4">250</span> মেম্বারকে
+          <span id="rep-total-amount" class="num text-brand-green">100,750</span> টাকা withdraw সম্পন্ন হয়েছে।
+        </p>
+        <p id="rep-timestamp" class="num text-[11px] font-semibold text-ink-400"></p>
+      </div>
+
+      <!-- Clean Cardless Gateway Breakdown List (Hairline Dividers Only) -->
+      <div class="divide-y divide-sage-200/80 border-y border-sage-200/80">
+
+        <!-- bKash -->
+        <div class="py-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <img src="https://i.pinimg.com/736x/22/1a/12/221a12ac83c784938a48b5eef12fa140.jpg" alt="bKash"
+              class="w-11 h-11 rounded-xl object-contain bg-white p-1 border border-sage-100 shrink-0" />
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="en text-base font-extrabold text-ink-900">bKash</span>
+                <span id="rep-bkash-pct" class="num px-2 py-0.5 rounded-pill bg-pink-50 text-pink-700 text-[11px] font-extrabold">0%</span>
+              </div>
+              <p class="text-xs text-ink-600 font-medium mt-0.5">
+                <strong id="rep-bkash-users" class="num text-ink-900">0</strong> জন মেম্বার
+              </p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p id="rep-bkash-amt" class="num text-base font-extrabold text-ink-900">0৳</p>
+            <p class="text-[10px] font-bold text-brand-green">Disbursed ✓</p>
+          </div>
+        </div>
+
+        <!-- Nagad -->
+        <div class="py-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <img src="https://static.vecteezy.com/system/resources/previews/068/764/276/non_2x/nagan-logo-mobile-banking-app-icon-transparent-background-free-png.png" alt="Nagad"
+              class="w-11 h-11 rounded-xl object-contain bg-white p-1 border border-sage-100 shrink-0" />
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="en text-base font-extrabold text-ink-900">Nagad</span>
+                <span id="rep-nagad-pct" class="num px-2 py-0.5 rounded-pill bg-orange-50 text-orange-700 text-[11px] font-extrabold">0%</span>
+              </div>
+              <p class="text-xs text-ink-600 font-medium mt-0.5">
+                <strong id="rep-nagad-users" class="num text-ink-900">0</strong> জন মেম্বার
+              </p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p id="rep-nagad-amt" class="num text-base font-extrabold text-ink-900">0৳</p>
+            <p class="text-[10px] font-bold text-brand-green">Disbursed ✓</p>
+          </div>
+        </div>
+
+        <!-- Rocket -->
+        <div class="py-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/068/706/013/small_2x/rocket-color-logo-mobile-banking-icon-free-png.png" alt="Rocket"
+              class="w-11 h-11 rounded-xl object-contain bg-white p-1 border border-sage-100 shrink-0" />
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="en text-base font-extrabold text-ink-900">Rocket</span>
+                <span id="rep-rocket-pct" class="num px-2 py-0.5 rounded-pill bg-purple-50 text-purple-700 text-[11px] font-extrabold">0%</span>
+              </div>
+              <p class="text-xs text-ink-600 font-medium mt-0.5">
+                <strong id="rep-rocket-users" class="num text-ink-900">0</strong> জন মেম্বার
+              </p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p id="rep-rocket-amt" class="num text-base font-extrabold text-ink-900">0৳</p>
+            <p class="text-[10px] font-bold text-brand-green">Disbursed ✓</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Failed / Retry Note (1-2% random users) -->
+      <div class="flex items-start gap-2.5 text-xs text-ink-600 leading-relaxed">
+        <span class="text-amber-600 font-extrabold mt-0.5">*</span>
+        <p>
+          <strong id="rep-fail-users" class="num text-red-600 font-extrabold">0</strong> জন ইউজার ব্যর্থ হয়েছে (<span id="rep-fail-pct" class="num font-bold">0%</span>), তাদের টাকা পুনরায় আবার দেওয়া হবে।
+        </p>
+      </div>
+
+      <!-- Official Banking Powered By Footer -->
+      <div class="pt-4 border-t border-sage-200/70 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2 text-ink-600">
+          <span class="w-7 h-7 rounded-lg bg-ink-900 text-white flex items-center justify-center">
+            <i class="fa-solid fa-building-columns text-[11px]"></i>
+          </span>
+          <div>
+            <p class="text-[10px] text-ink-400 leading-none">Powered by</p>
+            <p class="en font-extrabold text-ink-900 text-xs mt-0.5">Dutch-Bangla Bank</p>
+          </div>
+        </div>
+        <span class="en text-[10px] font-bold text-sage-700">VERIFIED BATCH</span>
+      </div>
+
+    </section>
+
+    <p id="ss-exit-hint" class="hidden text-center text-[10px] text-ink-400 pt-4">
+      (রিপোর্টের ওপর ডাবল-ট্যাপ করলে কন্ট্রোল ফিরে আসবে)
+    </p>
+
+  </div>
+
+  <script>
+    const PER_USER_RATE = 403;
+    let isSSMode = false;
+
+    function randBetween(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function fmtNum(n) {
+      return Number(n).toLocaleString('en-US');
+    }
+
+    function generateReport() {
+      const totalUsers = Math.max(10, parseInt(document.getElementById('payout-users-input').value || '250', 10));
+
+      // Random weights strictly following user's ranges, scaled cleanly so total == ~100%
+      const wBkash  = randBetween(60, 70);
+      const wNagad  = randBetween(15, 20);
+      const wRocket = randBetween(1, 3);
+      const wFail   = randBetween(1, 2);
+
+      // Keep Rocket (1-3%) & Fail (1-2%) faithful, distribute remainder naturally across bKash & Nagad so sum = 100%
+      const rocketUsers = Math.max(1, Math.round(totalUsers * (wRocket / 100)));
+      const failUsers   = Math.max(1, Math.round(totalUsers * (wFail / 100)));
+      const remaining   = Math.max(0, totalUsers - rocketUsers - failUsers);
+
+      const bkShare = wBkash / (wBkash + wNagad);
+      const bkashUsers = Math.round(remaining * bkShare);
+      const nagadUsers = Math.max(0, remaining - bkashUsers);
+
+      const paidUsers = bkashUsers + nagadUsers + rocketUsers;
+      const totalAmount = totalUsers * PER_USER_RATE;
+
+      // Exact percentages summing to ~100%
+      const bkPct   = ((bkashUsers / totalUsers) * 100).toFixed(1);
+      const ngPct   = ((nagadUsers / totalUsers) * 100).toFixed(1);
+      const rkPct   = ((rocketUsers / totalUsers) * 100).toFixed(1);
+      const flPct   = ((failUsers / totalUsers) * 100).toFixed(1);
+
+      document.getElementById('rep-total-users').textContent = fmtNum(totalUsers);
+      document.getElementById('rep-total-amount').textContent = fmtNum(totalAmount);
+
+      document.getElementById('rep-bkash-users').textContent = fmtNum(bkashUsers);
+      document.getElementById('rep-bkash-pct').textContent = `${bkPct}%`;
+      document.getElementById('rep-bkash-amt').textContent = `${fmtNum(bkashUsers * PER_USER_RATE)}৳`;
+
+      document.getElementById('rep-nagad-users').textContent = fmtNum(nagadUsers);
+      document.getElementById('rep-nagad-pct').textContent = `${ngPct}%`;
+      document.getElementById('rep-nagad-amt').textContent = `${fmtNum(nagadUsers * PER_USER_RATE)}৳`;
+
+      document.getElementById('rep-rocket-users').textContent = fmtNum(rocketUsers);
+      document.getElementById('rep-rocket-pct').textContent = `${rkPct}%`;
+      document.getElementById('rep-rocket-amt').textContent = `${fmtNum(rocketUsers * PER_USER_RATE)}৳`;
+
+      document.getElementById('rep-fail-users').textContent = fmtNum(failUsers);
+      document.getElementById('rep-fail-pct').textContent = `${flPct}%`;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('rep-timestamp').textContent = `${dateStr} • ${timeStr} (BDT)`;
+    }
+
+    function toggleSSMode(hide) {
+      isSSMode = hide;
+      document.getElementById('payout-controls').classList.toggle('hidden', hide);
+      document.getElementById('ss-exit-hint').classList.toggle('hidden', !hide);
+    }
+
+    let lastTap = 0;
+    function handleReportTap() {
+      if (!isSSMode) return;
+      const now = Date.now();
+      if (now - lastTap < 350) toggleSSMode(false);
+      lastTap = now;
+    }
+
+    document.getElementById('payout-users-input').addEventListener('input', generateReport);
+    generateReport();
+  </script>
+</body>
+</html>
