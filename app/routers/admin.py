@@ -455,6 +455,59 @@ async def bulk_approve_task_submissions(admin: dict = Depends(require_admin)):
     }
 
 
+@router.post("/task-submissions/bulk-approve-newbies")
+async def bulk_approve_newbie_submissions(admin: dict = Depends(require_admin)):
+    db = get_db()
+    all_subs = (
+        db.table("task_submissions")
+        .select("*, tasks(title)")
+        .order("created_at", desc=False)
+        .execute().data or []
+    )
+    user_seen = {}
+    newbie_pending = []
+    for s in all_subs:
+        uid = s["user_id"]
+        user_seen[uid] = user_seen.get(uid, 0) + 1
+        if user_seen[uid] <= 2 and s.get("status") == "pending":
+            newbie_pending.append(s)
+
+    if not newbie_pending:
+        raise HTTPException(status_code=400, detail="কোনো পেন্ডিং নিউবি সাবমিশন নেই।")
+
+    now = datetime.now(timezone.utc).isoformat()
+    user_cache = {}
+    approved_count = 0
+
+    for sub in newbie_pending:
+        uid = sub["user_id"]
+        if uid not in user_cache:
+            u_res = db.table("users").select("balance, total_earned").eq("id", uid).limit(1).execute()
+            if u_res.data:
+                user_cache[uid] = {
+                    "balance": float(u_res.data[0]["balance"]),
+                    "total_earned": float(u_res.data[0]["total_earned"]),
+                }
+        if uid in user_cache:
+            amt = float(sub["reward_amount"])
+            user_cache[uid]["balance"] += amt
+            user_cache[uid]["total_earned"] += amt
+            db.table("users").update(user_cache[uid]).eq("id", uid).execute()
+            t_title = (sub.get("tasks") or {}).get("title") or "Task"
+            db.table("transactions").insert({
+                "user_id": uid,
+                "tx_type": "task",
+                "amount": amt,
+                "direction": "credit",
+                "description": f"টাস্ক সম্পন্ন: {t_title}",
+                "status": "completed",
+            }).execute()
+        db.table("task_submissions").update({"status": "approved", "reviewed_at": now}).eq("id", sub["id"]).execute()
+        approved_count += 1
+
+    return {"ok": True, "message": f"নতুন ইউজারদের {approved_count}টি প্রথম/দ্বিতীয় টাস্ক Instant Approved হয়েছে!"}
+
+
 @router.post("/task-submissions/{sub_id}/{action}")
 async def review_task_submission(sub_id: str, action: str, admin: dict = Depends(require_admin)):
     if action not in ("approve", "reject"):

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}নিউবি ফাস্ট-ট্র্যাক — Admin | InspireQ{% endblock %}
+
+{% block content %}
+  <!-- Header -->
+  <section class="flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <a href="/admin" class="w-9 h-9 rounded-full bg-surface border border-sage-200 flex items-center justify-center text-ink-900">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+      </a>
+      <div>
+        <h1 class="text-lg font-extrabold text-ink-900 leading-tight">নিউবি ফাস্ট অ্যাপ্রুভ</h1>
+        <p class="text-[11px] text-ink-400">ইউজারদের প্রথম <span class="num">2</span>টি টাস্ক সাবমিশন</p>
+      </div>
+    </div>
+    <span class="num px-3 py-1 rounded-pill bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+      {{ newbie_subs|length }} Pending
+    </span>
+  </section>
+
+  <!-- 1-Tap Instant Approve All Newbies -->
+  {% if newbie_subs %}
+  <div class="glass-card p-4 border border-emerald-200/80 space-y-2">
+    <p class="text-xs font-semibold text-ink-600">নতুন ইউজারদের প্রথম ২টি কাজ দ্রুত অনুমোদন করে উৎসাহ দিন:</p>
+    <button type="button" id="newbie-bulk-btn" onclick="approveAllNewbies()"
+      style="background: linear-gradient(135deg,#0B4F3C,#128564,#10B981);"
+      class="w-full py-3.5 rounded-pill text-white font-extrabold text-sm shadow-glow active:scale-[0.99] transition">
+      Instant Approve All (<span class="num">{{ newbie_subs|length }}</span>)
+    </button>
+  </div>
+  {% endif %}
+
+  <!-- First 2 Task Submissions List -->
+  <section class="space-y-3 pb-4">
+    {% for s in newbie_subs %}
+    <div id="sub-card-{{ s.id }}" class="glass-card p-4 border border-sage-200/80 space-y-2.5 text-xs">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="en px-2 py-0.5 rounded-pill {{ 'bg-amber-100 text-amber-800' if s.task_rank == 1 else 'bg-indigo-100 text-indigo-800' }} text-[10px] font-extrabold">
+              {{ '1st Task' if s.task_rank == 1 else '2nd Task' }}
+            </span>
+            <p class="text-sm font-bold text-ink-900 truncate">{{ s.users.full_name if s.users else 'User' }}</p>
+          </div>
+          <p class="text-ink-600 font-semibold truncate mt-1">{{ s.tasks.title if s.tasks else 'Task' }}</p>
+          <p class="num text-[10px] text-ink-400 mt-0.5">{{ (s.created_at or '')[:10] }} • {{ (s.created_at or '')[11:16] }}</p>
+        </div>
+        <span class="num shrink-0 px-2.5 py-1 rounded-pill bg-emerald-100 text-emerald-800 font-extrabold text-xs">
+          +{{ s.reward_amount|int }}৳
+        </span>
+      </div>
+
+      {% if s.proof_url %}
+      <a href="{{ s.proof_url }}" target="_blank" class="block">
+        <img src="{{ s.proof_url }}" alt="Proof" loading="lazy" class="w-full max-h-44 object-cover rounded-2xl border border-sage-200" />
+      </a>
+      {% endif %}
+
+      <div class="flex gap-2 pt-0.5">
+        <button type="button" onclick="instantReview('{{ s.id }}', 'approve')"
+          class="flex-1 py-2.5 rounded-xl bg-sage-700 text-white font-bold active:scale-95 transition">
+          Instant Approve (+{{ s.reward_amount|int }}৳)
+        </button>
+        <button type="button" onclick="instantReview('{{ s.id }}', 'reject')"
+          class="px-4 py-2.5 rounded-xl bg-red-50 text-red-600 font-bold active:scale-95 transition">
+          Reject
+        </button>
+      </div>
+    </div>
+    {% else %}
+    <div class="glass-card p-8 text-center text-sm text-ink-400">
+      নতুন ইউজারদের প্রথম ২টি কাজের কোনো পেন্ডিং সাবমিশন নেই।
+    </div>
+    {% endfor %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function instantReview(subId, action) {
+    const card = document.getElementById('sub-card-' + subId);
+    const res = await fetch(`/api/admin/task-submissions/${subId}/${action}`, { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok && card) {
+      card.style.opacity = '0.4';
+      setTimeout(() => card.remove(), 250);
+    }
+  }
+
+  async function approveAllNewbies() {
+    if (!confirm('নতুন ইউজারদের সব ১ম/২য় পেন্ডিং টাস্ক একসাথে Approve করবেন?')) return;
+    const btn = document.getElementById('newbie-bulk-btn');
+    btn.disabled = true;
+    btn.textContent = 'অ্যাপ্রুভ হচ্ছে...';
+
+    const res = await fetch('/api/admin/task-submissions/bulk-approve-newbies', { method: 'POST' });
+    const d = await res.json();
+    window.iqToast(d.message || d.detail, res.ok ? 'success' : 'error');
+    if (res.ok) setTimeout(() => location.reload(), 700);
+    else {
+      btn.disabled = false;
+      btn.textContent = 'Instant Approve All';
+    }
+  }
+</script>
+{% endblock %}

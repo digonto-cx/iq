@@ -788,3 +788,34 @@ async def admin_payout_page(request: Request):
         "user": user,
         "settings": _get_settings(get_db()),
     })
+
+
+@router.get("/admin/newbia", response_class=HTMLResponse)
+@router.get("/admin/newbie", response_class=HTMLResponse)
+async def admin_newbie_page(request: Request):
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return RedirectResponse(url="/app", status_code=302)
+    db = get_db()
+    all_subs = (
+        db.table("task_submissions")
+        .select("*, users(full_name), tasks(title)")
+        .order("created_at", desc=False)
+        .execute().data or []
+    )
+    user_seen = {}
+    newbie_subs = []
+    for s in all_subs:
+        uid = s["user_id"]
+        user_seen[uid] = user_seen.get(uid, 0) + 1
+        if user_seen[uid] <= 2 and s.get("status") == "pending":
+            s["task_rank"] = user_seen[uid]
+            newbie_subs.append(s)
+    newbie_subs.reverse()  # Show latest at top
+
+    return templates.TemplateResponse("admin/newbie.html", {
+        "request": request,
+        "user": user,
+        "settings": _get_settings(db),
+        "newbie_subs": newbie_subs,
+    })
